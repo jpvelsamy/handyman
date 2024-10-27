@@ -9,8 +9,6 @@ import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.CoproProcessor;
 import in.handyman.raven.lib.OutboundTableResponseAction;
 import in.handyman.raven.lib.alchemy.common.AlchemyApiPayload;
-import in.handyman.raven.lib.model.outbound.AlchemyKvpInputEntity;
-import in.handyman.raven.lib.model.outbound.AlchemyKvpOutputEntity;
 import in.handyman.raven.util.ExceptionUtil;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -91,7 +89,7 @@ public class OutboundTableConsumerProcess implements CoproProcessor.ConsumerProc
                             .processId(entity.getProcessId())
                             .tenantId(tenantId)
                             .groupId(entity.getGroupId())
-                             .paperNo(entity.getPaperNo())
+                            .paperNo(entity.getPaperNo())
                             .tableResponse(String.valueOf(alchemyApiPayload.getPayload()))
                             .alchemyOriginId(entity.getAlchemyOriginId())
                             .pipelineOriginId(entity.getPipelineOriginId())

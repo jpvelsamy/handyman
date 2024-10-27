@@ -80,7 +80,7 @@ public class CreateTARAction implements IActionExecution {
 
     }
 
-    private double calculateSize(final String fileName)  {
+    private double calculateSize(final String fileName) {
         try {
             return BigDecimal.valueOf(Files.size(new File(fileName).toPath()) / (1024.0 * 1024)).setScale(2, RoundingMode.CEILING).doubleValue();
         } catch (IOException e) {
@@ -88,7 +88,7 @@ public class CreateTARAction implements IActionExecution {
         }
     }
 
-    private void addFilesToTarGZ(final String filePath, final String parent, final TarArchiveOutputStream tarArchive){
+    private void addFilesToTarGZ(final String filePath, final String parent, final TarArchiveOutputStream tarArchive) {
         try {
             log.info(aMarker, " source {} parent {}", filePath, parent);
             final File file = new File(filePath);

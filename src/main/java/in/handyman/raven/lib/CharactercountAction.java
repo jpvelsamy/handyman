@@ -31,15 +31,15 @@ public class CharactercountAction implements IActionExecution {
         this.charactercount = (Charactercount) charactercount;
         this.action = action;
         this.log = log;
-        this.charCountAdapter = new CharacterCountAdapter();
-        this.limitedCharCount = Integer.parseInt(action.getContext().get("validaiton.char-limit-count"));
+        charCountAdapter = new CharacterCountAdapter();
+        limitedCharCount = Integer.parseInt(action.getContext().get("validaiton.char-limit-count"));
         this.aMarker = MarkerFactory.getMarker(" Charactercount:" + this.charactercount.getName());
     }
 
     public static int getCharCount(String input, int countLimit, int threshold) {
         try {
             int charCount = charCountAdapter.getThresholdScore(input);
-            if(charCount<=limitedCharCount){
+            if (charCount <= limitedCharCount) {
                 return 0;
             }
             return charCount <= countLimit ? threshold : 0;
@@ -51,13 +51,13 @@ public class CharactercountAction implements IActionExecution {
     @Override
     public void execute() throws Exception {
         try {
-            log.info(aMarker, "Character Count Action for {} has been started" , charactercount.getName());
+            log.info(aMarker, "Character Count Action for {} has been started", charactercount.getName());
             AdapterInterface charCountAdapter = new CharacterCountAdapter();
             int wordCount = charCountAdapter.getThresholdScore(charactercount.getInputValue());
             int confidenceScore = wordCount <= Integer.parseInt(charactercount.getCountLimit())
                     ? Integer.parseInt(charactercount.getThresholdValue()) : 0;
             action.getContext().put(charactercount.getName().concat(".score"), String.valueOf(confidenceScore));
-            log.info(aMarker, "Character Count Action for {} has been completed" , charactercount.getName());
+            log.info(aMarker, "Character Count Action for {} has been completed", charactercount.getName());
 
         } catch (Exception ex) {
             action.getContext().put(charactercount.getName().concat(".error"), "true");

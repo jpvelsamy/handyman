@@ -16,5 +16,5 @@ import java.util.Map;
 public class PhraseMatchKeyFilter {
 
 
-    private Map<String,List<String>> keysToFilter;
+    private Map<String, List<String>> keysToFilter;
 }

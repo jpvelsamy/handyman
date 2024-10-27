@@ -1,12 +1,10 @@
 package in.handyman.raven.lib.model.paragraph.detection;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import in.handyman.raven.lib.CoproProcessor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.net.ntp.TimeStamp;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -17,7 +15,7 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class ParagraphQueryOutputTable  implements CoproProcessor.Entity{
+public class ParagraphQueryOutputTable implements CoproProcessor.Entity {
 
     private String originId;
     private Integer paperNo;
@@ -45,12 +43,11 @@ public class ParagraphQueryOutputTable  implements CoproProcessor.Entity{
     public List<Object> getRowData() {
         return Stream.of(this.originId, this.paperNo, this.groupId, this.filePath, this.tenantId,
                 this.processId, this.outputDir, this.rootPipelineId, this.process, this.status,
-                this.stage, this.message,this.modelName, this.modelVersion,this.synonymId,
-                this.paragraphSection,this.paragraphPoints,this.batchId).collect(Collectors.toList());
+                this.stage, this.message, this.modelName, this.modelVersion, this.synonymId,
+                this.paragraphSection, this.paragraphPoints, this.batchId).collect(Collectors.toList());
 
 
     }
-
 
 
 }

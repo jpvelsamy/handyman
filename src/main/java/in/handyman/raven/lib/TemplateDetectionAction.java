@@ -5,10 +5,10 @@ import in.handyman.raven.lambda.access.ResourceAccess;
 import in.handyman.raven.lambda.action.ActionExecution;
 import in.handyman.raven.lambda.action.IActionExecution;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
+import in.handyman.raven.lib.model.TemplateDetection;
 import in.handyman.raven.lib.model.templatedetection.TemplateDetectionConsumerProcess;
 import in.handyman.raven.lib.model.templatedetection.TemplateDetectionInputTable;
 import in.handyman.raven.lib.model.templatedetection.TemplateDetectionOutputTable;
-import in.handyman.raven.lib.model.TemplateDetection;
 import in.handyman.raven.util.ExceptionUtil;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.argument.Arguments;
@@ -64,7 +64,7 @@ public class TemplateDetectionAction implements IActionExecution {
     private final String targetTableName;
     private final String columnList;
     private final Integer threadSleepTime;
-    private int timeout;
+    private final int timeout;
 
 
     public TemplateDetectionAction(final ActionExecutionAudit action, final Logger log,
@@ -78,10 +78,10 @@ public class TemplateDetectionAction implements IActionExecution {
         String readBatchSizeStr = Optional.ofNullable(this.action.getContext().get(READ_BATCH_SIZE)).orElse(DEFAULT_BATCH_SIZE);
         String writeBatchSizeStr = Optional.ofNullable(this.action.getContext().get(WRITE_BATCH_SIZE)).orElse(DEFAULT_BATCH_SIZE);
         String consumerCount = Optional.ofNullable(this.action.getContext().get(CONSUMER_API_COUNT)).orElse("1000");
-        String socketTimeStr= Optional.ofNullable(this.action.getContext().get(COPRO_CLIENT_SOCKET_TIMEOUT)).orElse(DEFAULT_SOCKET_TIME_OUT);
+        String socketTimeStr = Optional.ofNullable(this.action.getContext().get(COPRO_CLIENT_SOCKET_TIMEOUT)).orElse(DEFAULT_SOCKET_TIME_OUT);
         String threadSleep = Optional.ofNullable(this.action.getContext().get(THREAD_SLEEP_TIME)).orElse(DEFAULT_THREAD_SLEEP);
 
-        insertQuery = INSERT_INTO +  targetTableName + "(" + columnList + ")" + " " + VAL_STRING_LIST;
+        insertQuery = INSERT_INTO + targetTableName + "(" + columnList + ")" + " " + VAL_STRING_LIST;
         this.timeout = Integer.parseInt(socketTimeStr);
         this.writeBatchSize = Integer.parseInt(writeBatchSizeStr);
         this.readBatchSize = Integer.parseInt(readBatchSizeStr);
@@ -145,6 +145,7 @@ public class TemplateDetectionAction implements IActionExecution {
     public boolean executeIf() throws Exception {
         return templateDetection.getCondition();
     }
+
     private List<URL> extractCoproEndPoints(String endpoint) {
         final List<URL> urls;
         if (endpoint.isEmpty() && endpoint.isBlank()) {

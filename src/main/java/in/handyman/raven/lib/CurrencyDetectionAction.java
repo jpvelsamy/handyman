@@ -67,7 +67,7 @@ public class CurrencyDetectionAction implements IActionExecution {
     private final String outputDir;
     private final String insertQuery;
 
-    private int timeout;
+    private final int timeout;
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final String URI;

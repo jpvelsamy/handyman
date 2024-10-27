@@ -17,7 +17,7 @@ public class ZeroShotClassifierModelResponse {
     private String modelName;
     @JsonProperty("model_version")
     private String modelVersion;
-        private List<ZeroShotClassifierOutput> outputs;
+    private List<ZeroShotClassifierOutput> outputs;
 
 
 }

@@ -15,11 +15,11 @@ import java.util.List;
 @Builder
 public class NoiseModelResponse {
 
-        @JsonProperty("model_name")
-        private String modelName;
+    @JsonProperty("model_name")
+    private String modelName;
 
-        @JsonProperty("model_version")
-        private String modelVersion;
+    @JsonProperty("model_version")
+    private String modelVersion;
 
-        private List<PaperItemizerOutput> outputs;
+    private List<PaperItemizerOutput> outputs;
 }

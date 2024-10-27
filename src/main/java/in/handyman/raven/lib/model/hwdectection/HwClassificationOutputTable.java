@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 @NoArgsConstructor
 @Data
 @Builder
-public class HwClassificationOutputTable implements CoproProcessor.Entity{
+public class HwClassificationOutputTable implements CoproProcessor.Entity {
 
     private String createdUserId;
     private String lastUpdatedUserId;
@@ -39,13 +39,12 @@ public class HwClassificationOutputTable implements CoproProcessor.Entity{
     private Timestamp lastUpdatedOn;
 
 
-
     @Override
     public List<Object> getRowData() {
-        return Stream.of(this.createdOn, this.createdUserId,this.lastUpdatedOn,this.lastUpdatedUserId, this.tenantId,
+        return Stream.of(this.createdOn, this.createdUserId, this.lastUpdatedOn, this.lastUpdatedUserId, this.tenantId,
                 this.originId, this.paperNo, this.templateId, this.modelId,
-                this.documentType, this.status, this.stage, this.message, this.groupId,this.rootPipelineId, this.confidenceScore, this.modelName,
-                this.modelVersion,this.batchId).collect(Collectors.toList());
+                this.documentType, this.status, this.stage, this.message, this.groupId, this.rootPipelineId, this.confidenceScore, this.modelName,
+                this.modelVersion, this.batchId).collect(Collectors.toList());
 
     }
 }

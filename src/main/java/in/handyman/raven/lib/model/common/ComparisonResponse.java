@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -16,7 +17,7 @@ public class ComparisonResponse {
     private String modelName;
     @JsonProperty("model_version")
     private String modelVersion;
-        private List<ComparisonOutput> outputs;
-    }
+    private List<ComparisonOutput> outputs;
+}
 
 

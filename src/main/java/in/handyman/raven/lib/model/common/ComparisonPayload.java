@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -20,4 +21,5 @@ public class ComparisonPayload {
     private String process;
     private String inputSentence;
     private List<String> sentences;
+    private String batchId;
 }

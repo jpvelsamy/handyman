@@ -53,12 +53,12 @@ public class NumericvalidatorAction implements IActionExecution {
     public void execute() throws Exception {
         try {
 
-            log.info(aMarker, "Numeric Validator Action for {} has been started" , numericvalidator.getName());
+            log.info(aMarker, "Numeric Validator Action for {} has been started", numericvalidator.getName());
             AdapterInterface numericAdapter = new NumericAdapter();
             boolean validator = numericAdapter.getValidationModel(numericvalidator.getInputValue(), numericvalidator.getAllowedSpecialCharacters(), action);
             int confidenceScore = validator ? Integer.parseInt(numericvalidator.getThresholdValue()) : 0;
             action.getContext().put("validator.score", String.valueOf(confidenceScore));
-            log.info(aMarker, "Numeric Validator Action for {} has been completed" , numericvalidator.getName());
+            log.info(aMarker, "Numeric Validator Action for {} has been completed", numericvalidator.getName());
 
         } catch (Exception ex) {
             action.getContext().put(numericvalidator.getName().concat(".error"), "true");

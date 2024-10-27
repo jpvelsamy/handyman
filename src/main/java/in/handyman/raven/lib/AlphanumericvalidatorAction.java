@@ -52,12 +52,12 @@ public class AlphanumericvalidatorAction implements IActionExecution {
     public void execute() throws Exception {
 
         try {
-            log.info(aMarker, "Alpha Numeric Count Action for {} has been started" , alphanumericvalidator.getName());
+            log.info(aMarker, "Alpha Numeric Count Action for {} has been started", alphanumericvalidator.getName());
             AdapterInterface alphaNumericAdapter = new AlphaNumericAdapter();
             boolean validator = alphaNumericAdapter.getValidationModel(alphanumericvalidator.getInputValue(), alphanumericvalidator.getAllowedSpecialCharacters(), action);
             int confidenceScore = validator ? Integer.parseInt(alphanumericvalidator.getThresholdValue()) : 0;
             action.getContext().put("validator.score", String.valueOf(confidenceScore));
-            log.info(aMarker, "Alpha Numeric Action for {} has been completed" , alphanumericvalidator.getName());
+            log.info(aMarker, "Alpha Numeric Action for {} has been completed", alphanumericvalidator.getName());
 
         } catch (Exception ex) {
             action.getContext().put(alphanumericvalidator.getName().concat(".error"), "true");

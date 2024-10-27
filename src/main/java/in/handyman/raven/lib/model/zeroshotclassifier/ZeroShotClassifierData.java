@@ -13,16 +13,16 @@ import java.util.Map;
 @NoArgsConstructor
 @Builder
 public class ZeroShotClassifierData {
-        private String rootPipelineId;
-        private Long actionId;
-        private String processId;
-        private String process;
-        private String originId;
-        private String paperNo;
-        private String groupId;
-        private Map<String, List<String>> keysToFilter;
-        private String pageContent;
-        private String batchId;
-        private Long tenantId;
-    }
+    private String rootPipelineId;
+    private Long actionId;
+    private String processId;
+    private String process;
+    private String originId;
+    private String paperNo;
+    private String groupId;
+    private Map<String, List<String>> keysToFilter;
+    private String pageContent;
+    private String batchId;
+    private Long tenantId;
+}
 

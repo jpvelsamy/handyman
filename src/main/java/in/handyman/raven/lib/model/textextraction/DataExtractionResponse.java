@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -17,5 +18,5 @@ public class DataExtractionResponse {
     @JsonProperty("model_version")
     private String modelVersion;
     private List<DataExtractionOutput> outputs;
-    }
+}
 

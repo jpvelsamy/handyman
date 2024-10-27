@@ -13,7 +13,6 @@ import in.handyman.raven.lib.RadonKvpAction;
 import in.handyman.raven.lib.model.common.CreateTimeStamp;
 import in.handyman.raven.lib.model.triton.*;
 import in.handyman.raven.util.ExceptionUtil;
-import jakarta.json.Json;
 import okhttp3.*;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -21,8 +20,6 @@ import org.slf4j.Marker;
 
 import java.io.IOException;
 import java.net.URL;
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -253,7 +250,7 @@ public class RadonKvpConsumerProcess implements CoproProcessor.ConsumerProcess<R
             ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
             CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
 
-            String decryptionCall = cipherUtil.decryptionApi(decryptData, action, entity.getRootPipelineId(), Long.valueOf(entity.getGroupId()), entity.getTenantId(), pipelineName, originId, applicationName, entity.getPaperNo(), entity.getBatchId());
+            String decryptionCall = cipherUtil.decryptionApi(decryptData, action, entity.getRootPipelineId(), entity.getGroupId(), entity.getTenantId(), pipelineName, originId, applicationName, entity.getPaperNo(), entity.getBatchId());
             log.info("decryption completed successfully");
             ObjectMapper decryptionParsing = new ObjectMapper();
             JsonNode data = decryptionParsing.readTree(decryptionCall);
@@ -276,7 +273,7 @@ public class RadonKvpConsumerProcess implements CoproProcessor.ConsumerProcess<R
         }
 
         parentObj.add(RadonQueryOutputTable.builder()
-                .createdOn(CreateTimeStamp.currentTimestamp())
+                .createdOn(entity.getCreatedOn())
                 .createdUserId(tenantId)
                 .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
                 .lastUpdatedUserId(tenantId)

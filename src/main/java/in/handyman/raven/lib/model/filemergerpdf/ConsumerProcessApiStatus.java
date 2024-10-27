@@ -4,14 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 
-    @Getter
-    @AllArgsConstructor
+@Getter
+@AllArgsConstructor
 
 
-    public enum ConsumerProcessApiStatus {
+public enum ConsumerProcessApiStatus {
 
-        COMPLETED("COMPLETED"),FAILED("FAILED");
-        private final String statusDescription;
+    COMPLETED("COMPLETED"), FAILED("FAILED");
+    private final String statusDescription;
 
-    }
+}
 

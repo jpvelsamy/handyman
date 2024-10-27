@@ -186,7 +186,7 @@ public class ScalarAdapterAction implements IActionExecution {
                     result.setInputValue(inputValue);
                     int wordScore = wordcountAction.getWordCount(inputValue,
                             result.getWordLimit(), result.getWordThreshold());
-                    int charScore = charactercountAction.getCharCount(inputValue,
+                    int charScore = CharactercountAction.getCharCount(inputValue,
                             result.getCharLimit(), result.getCharThreshold());
 
                     int validatorScore = computeAdapterScore(configurationDetails);
@@ -373,7 +373,8 @@ public class ScalarAdapterAction implements IActionExecution {
     }
 
     void insertSummaryAudit(final Jdbi jdbi, int rowCount, int executeCount, int errorCount) {
-        SanitarySummary summary = new SanitarySummary().builder()
+        new SanitarySummary();
+        SanitarySummary summary = SanitarySummary.builder()
                 .rowCount(rowCount)
                 .correctRowCount(executeCount)
                 .errorRowCount(errorCount)

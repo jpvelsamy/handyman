@@ -15,7 +15,6 @@ import in.handyman.raven.lib.model.triton.ConsumerProcessApiStatus;
 import in.handyman.raven.lib.model.triton.PipelineName;
 import in.handyman.raven.lib.model.triton.TritonInputRequest;
 import in.handyman.raven.lib.model.triton.TritonRequest;
-import in.handyman.raven.lib.model.zeroshotclassifier.ZeroShotClassifierInputTable;
 import in.handyman.raven.util.ExceptionUtil;
 import okhttp3.*;
 import org.json.JSONException;
@@ -55,6 +54,8 @@ public class PhraseMatchConsumerProcess implements CoproProcessor.ConsumerProces
         String groupId = entity.getGroupId();
         String paperNo = String.valueOf(entity.getPaperNo());
         Long actionId = action.getActionId();
+        String batchId = entity.getBatchId();
+        String pageContent = entity.getPageContent();
 
         ObjectMapper objectMapper = new ObjectMapper();
         Map<String, List<String>> keysToFilterObject = objectMapper.readValue(entity.getTruthPlaceholder(), new TypeReference<>() {
@@ -62,8 +63,8 @@ public class PhraseMatchConsumerProcess implements CoproProcessor.ConsumerProces
 
         // encryption call
 
-        String pageContent = encryptionCall(entity);
-
+//        String pageContent = encryptionCall(entity);
+//
         //payload
         PharseMatchData data = new PharseMatchData();
         data.setRootPipelineId(Math.toIntExact(action.getRootPipelineId()));
@@ -76,8 +77,7 @@ public class PhraseMatchConsumerProcess implements CoproProcessor.ConsumerProces
         data.setKeysToFilter(keysToFilterObject);
         data.setProcess(PROCESS_NAME);
         data.setTenantId(entity.getTenantId());
-        data.setBatchId(entity.getBatchId());
-
+        data.setBatchId(batchId);
 
 
         String jsonInputRequest = objectMapper.writeValueAsString(data);
@@ -240,7 +240,7 @@ public class PhraseMatchConsumerProcess implements CoproProcessor.ConsumerProces
                                 .isKeyPresent(String.valueOf(item.getIsKeyPresent()))
                                 .entity(item.getEntity())
                                 .modelVersion(modelVersion)
-                                .batchId(entity.getBatchId())
+                                .batchId(item.getBatchId())
                                 .createdOn(entity.getCreatedOn())
                                 .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
                                 .build());

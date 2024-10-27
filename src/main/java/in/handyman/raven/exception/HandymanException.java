@@ -9,10 +9,10 @@ public class HandymanException extends RuntimeException {
     private static final HandymanRepoImpl handymanRepo = new HandymanRepoImpl();
 
 
-    public HandymanException(Throwable t)
-    {
+    public HandymanException(Throwable t) {
         super(t);
     }
+
     public HandymanException(final String message) {
         super(message);
     }

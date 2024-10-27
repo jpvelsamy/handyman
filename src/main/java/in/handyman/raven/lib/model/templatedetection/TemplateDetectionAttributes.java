@@ -16,7 +16,7 @@ public class TemplateDetectionAttributes {
     private String bboxes;
     private String originId;
     private Integer paperNo;
-    private  Long processId;
+    private Long processId;
     private Integer groupId;
     private Integer tenantId;
 

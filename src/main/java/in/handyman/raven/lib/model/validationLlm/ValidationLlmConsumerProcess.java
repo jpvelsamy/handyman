@@ -2,15 +2,11 @@ package in.handyman.raven.lib.model.validationLlm;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
-
 import in.handyman.raven.lib.CoproProcessor;
 import in.handyman.raven.lib.ValidationLlmAction;
-
-
 import in.handyman.raven.lib.model.triton.ConsumerProcessApiStatus;
 import in.handyman.raven.lib.model.triton.PipelineName;
 import in.handyman.raven.lib.model.triton.TritonInputRequest;
@@ -28,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class ValidationLlmConsumerProcess implements CoproProcessor.ConsumerProcess<ValidationLlmInputTable, ValidationLlmOutputTable>{
+public class ValidationLlmConsumerProcess implements CoproProcessor.ConsumerProcess<ValidationLlmInputTable, ValidationLlmOutputTable> {
     public static final String TRITON_REQUEST_ACTIVATOR = "triton.request.validation.llm.activator";
     public static final String PROCESS_NAME = PipelineName.VALIDATION_LLM.getProcessName();
     private final Logger log;
@@ -130,8 +126,8 @@ public class ValidationLlmConsumerProcess implements CoproProcessor.ConsumerProc
                 ValidationExtractionResponse modelResponse = mapper.readValue(responseBody, ValidationExtractionResponse.class);
 
                 if (modelResponse.getSectionPoints() != null && !modelResponse.getSectionPoints().isEmpty()) {
-                        extractTritonOutputDataResponse(entity, modelResponse.getSectionPoints(), parentObj);
-                    }
+                    extractTritonOutputDataResponse(entity, modelResponse.getSectionPoints(), parentObj);
+                }
 
             } else {
                 parentObj.add(ValidationLlmOutputTable.builder()
@@ -182,10 +178,10 @@ public class ValidationLlmConsumerProcess implements CoproProcessor.ConsumerProc
         Integer processId = entity.getProcessId();
         Integer sorItemId = entity.getSorItemId();
         String sorItemName = entity.getSorItemName();
-        String sorQuestion  = entity.getSorQuestion();
+        String sorQuestion = entity.getSorQuestion();
         Integer questionId = entity.getQuestionId();
         Integer synonymId = entity.getSynonymId();
-        String answer =  entity.getAnswer();
+        String answer = entity.getAnswer();
         Float vqaScore = entity.getVqaScore();
 
         Long tenantId = entity.getTenantId();
@@ -246,7 +242,7 @@ public class ValidationLlmConsumerProcess implements CoproProcessor.ConsumerProc
         Integer paperNo = entity.getPaperNo();
         Long rootPipelineId = entity.getRootPipelineId();
         String originId = entity.getOriginId();
-       try {
+        try {
             List<ValidationExtractionResponse> detectionDataItem = mapper.readValue(responseBody, new TypeReference<>() {
             });
             detectionDataItem.forEach(validationExtractionResponse -> {
@@ -373,8 +369,8 @@ public class ValidationLlmConsumerProcess implements CoproProcessor.ConsumerProc
                             .stage(PROCESS_NAME)
                             .message("bulletin Extraction macro completed")
                             .createdOn(Timestamp.valueOf(LocalDateTime.now()))
-                                    .validatedAnswer(customObjects.getValidatedOutput())
-                                    .confidenceScore(customObjects.getConfidenceScore())
+                            .validatedAnswer(customObjects.getValidatedOutput())
+                            .confidenceScore(customObjects.getConfidenceScore())
                             .rootPipelineId(rootPipelineId)
                             .processId(entity.getProcessId())
                             .build());

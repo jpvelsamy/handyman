@@ -11,7 +11,6 @@ import lombok.NoArgsConstructor;
 @Builder
 
 
-
 public class ZeroShotClassifierDataEntityConfidenceScore {
     private String key;
     private double score;

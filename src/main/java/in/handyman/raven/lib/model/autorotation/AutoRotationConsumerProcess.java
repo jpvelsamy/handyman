@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.AutoRotationAction;
-import in.handyman.raven.lib.CipherStreamUtil;
 import in.handyman.raven.lib.CoproProcessor;
 import in.handyman.raven.lib.model.autorotation.copro.AutoRotationDataItemCopro;
 import in.handyman.raven.lib.model.common.CreateTimeStamp;
@@ -15,14 +14,10 @@ import in.handyman.raven.lib.model.triton.TritonInputRequest;
 import in.handyman.raven.lib.model.triton.TritonRequest;
 import in.handyman.raven.util.ExceptionUtil;
 import okhttp3.*;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
-import java.io.IOException;
 import java.net.URL;
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -67,6 +62,7 @@ public class AutoRotationConsumerProcess implements CoproProcessor.ConsumerProce
         String rootPipelineId = String.valueOf(entity.getRootPipelineId());
         Integer paperNo = entity.getPaperNo();
         String filePath = String.valueOf(entity.getFilePath());
+        String batchId = entity.getBatchId();
         Long actionId = action.getActionId();
 
 
@@ -82,8 +78,7 @@ public class AutoRotationConsumerProcess implements CoproProcessor.ConsumerProce
         autoRotationRequest.setInputFilePath(filePath);
         autoRotationRequest.setOutputDir(outputDir);
         autoRotationRequest.setPaperNo(paperNo);
-        autoRotationRequest.setBatchId(entity.getBatchId());
-
+        autoRotationRequest.setBatchId(batchId);
         String jsonInputRequest = mapper.writeValueAsString(autoRotationRequest);
 
 
@@ -93,11 +88,11 @@ public class AutoRotationConsumerProcess implements CoproProcessor.ConsumerProce
         requestBody.setDatatype("BYTES");
         requestBody.setData(Collections.singletonList(jsonInputRequest));
 
+
         TritonInputRequest tritonInputRequest = new TritonInputRequest();
         tritonInputRequest.setInputs(Collections.singletonList(requestBody));
 
         String jsonRequest = mapper.writeValueAsString(tritonInputRequest);
-
 
 
         log.info(aMarker, " Input variables id : {}", action.getActionId());
@@ -108,9 +103,9 @@ public class AutoRotationConsumerProcess implements CoproProcessor.ConsumerProce
         }
         String tritonRequestActivator = action.getContext().get(TRITON_REQUEST_ACTIVATOR);
 
-        if (Objects.equals("false", tritonRequestActivator)) {
-            Request request = new Request.Builder().url(endpoint).post(RequestBody.create(jsonRequest, MEDIA_TYPE_JSON)).build();
 
+        if (Objects.equals("false", tritonRequestActivator)) {
+            Request request = new Request.Builder().url(endpoint).post(RequestBody.create(jsonInputRequest, MEDIA_TYPE_JSON)).build();
             coproRequestBuilder(entity, request, parentObj);
         } else {
             Request request = new Request.Builder().url(endpoint).post(RequestBody.create(jsonRequest, MEDIA_TYPE_JSON)).build();
@@ -187,21 +182,21 @@ public class AutoRotationConsumerProcess implements CoproProcessor.ConsumerProce
         try {
             AutoRotationDataItem autoRotationFilePath = mapper.readValue(autoRotationDataItem, AutoRotationDataItem.class);
             parentObj.add(AutoRotationOutputTable.builder()
-                            .processedFilePath(autoRotationFilePath.getProcessedFilePaths())
-                            .originId(autoRotationFilePath.getOriginId())
-                            .groupId(autoRotationFilePath.getGroupId())
-                            .processId(autoRotationFilePath.getProcessId())
-                            .tenantId(autoRotationFilePath.getTenantId())
-                            .templateId(templateId)
-                            .paperNo(autoRotationFilePath.getPaperNo())
-                            .status(ConsumerProcessApiStatus.COMPLETED.getStatusDescription())
-                            .stage(AUTO_ROTATION).message("Auto rotation macro completed")
-                            .createdOn(entity.getCreatedOn()).lastUpdatedOn(CreateTimeStamp.currentTimestamp())
-                            .rootPipelineId(autoRotationFilePath.getRootPipelineId())
-                            .modelName(modelName)
-                            .modelVersion(modelVersion)
-                            .batchId(entity.getBatchId())
-                        .build());
+                    .processedFilePath(autoRotationFilePath.getProcessedFilePaths())
+                    .originId(autoRotationFilePath.getOriginId())
+                    .groupId(autoRotationFilePath.getGroupId())
+                    .processId(autoRotationFilePath.getProcessId())
+                    .tenantId(autoRotationFilePath.getTenantId())
+                    .templateId(templateId)
+                    .paperNo(autoRotationFilePath.getPaperNo())
+                    .status(ConsumerProcessApiStatus.COMPLETED.getStatusDescription())
+                    .stage(AUTO_ROTATION).message("Auto rotation macro completed")
+                    .createdOn(entity.getCreatedOn()).lastUpdatedOn(CreateTimeStamp.currentTimestamp())
+                    .rootPipelineId(autoRotationFilePath.getRootPipelineId())
+                    .modelName(modelName)
+                    .modelVersion(modelVersion)
+                    .batchId(autoRotationFilePath.getBatchId())
+                    .build());
         } catch (JsonProcessingException e) {
 
             parentObj.add(AutoRotationOutputTable.builder().originId(Optional.ofNullable(entity.getOriginId()).map(String::valueOf).orElse(null)).groupId(groupId).processId(processId).tenantId(tenantId).templateId(templateId).paperNo(paperNo).status(ConsumerProcessApiStatus.FAILED.getStatusDescription()).stage(AUTO_ROTATION).message(ExceptionUtil.toString(e)).createdOn(entity.getCreatedOn()).lastUpdatedOn(CreateTimeStamp.currentTimestamp()).rootPipelineId(rootPipelineId).batchId(entity.getBatchId()).build());

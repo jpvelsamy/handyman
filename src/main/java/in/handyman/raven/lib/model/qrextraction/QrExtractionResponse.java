@@ -7,15 +7,16 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 public class QrExtractionResponse {
-        @JsonProperty("model_name")
-        private String modelName;
+    @JsonProperty("model_name")
+    private String modelName;
 
-        @JsonProperty("model_version")
-        private String modelVersion;
-        private List<QrExtractionOutput> outputs;
+    @JsonProperty("model_version")
+    private String modelVersion;
+    private List<QrExtractionOutput> outputs;
 }

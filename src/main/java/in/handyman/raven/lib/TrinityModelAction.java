@@ -12,7 +12,6 @@ import in.handyman.raven.lambda.action.IActionExecution;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.model.TrinityModel;
 import in.handyman.raven.lib.model.trinitymodel.*;
-import in.handyman.raven.lib.model.trinitymodel.copro.TrinityModelDataItemCopro;
 import in.handyman.raven.util.CommonQueryUtil;
 import in.handyman.raven.util.ExceptionUtil;
 import org.jdbi.v3.core.Jdbi;
@@ -22,7 +21,6 @@ import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
-import java.sql.ResultSet;
 import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -37,9 +35,6 @@ import java.util.stream.Collectors;
         actionName = "TrinityModel"
 )
 public class TrinityModelAction implements IActionExecution {
-    //public static final String COLUMN_LIST = "process_id,file_path,question, predicted_attribution_value,b_box, image_dpi , image_width , image_height , extracted_image_unit , action_id, root_pipeline_id,status,stage,paper_type, score,model_name,model_version,tenant_id, model_registry";
-    //public static final String CREATE_TABLE_COLUMN = "id bigserial not null, file_path text,question text, predicted_attribution_value text , score float8 NULL, b_box json null, image_dpi int8 null, image_width int8 null, image_height int8 null, extracted_image_unit varchar null, action_id bigint, root_pipeline_id bigint,process_id bigint, created_on timestamp not null default now(),status varchar NULL,stage varchar NULL ,paper_type varchar NULL,tenant_id int8 null, model_registry varchar NULL,model_name varchar null,model_version varchar null, synonym_id int null, question_id int null";
-    //public static final String CREATE_ERROR_TABLE_COLUMN = "id bigserial not null, file_path text,error_message text,  action_id bigint, root_pipeline_id bigint,process_id bigint, created_on timestamp not null default now() ,tenant_id int8 null";
 
     public static final String COLUMN_LIST = "created_on, created_user_id, last_updated_on, last_updated_user_id, tenant_id, group_id, vqa_score, origin_id, paper_no, sor_item_name, answer, sor_question, b_box, image_dpi, image_width, image_height, extracted_image_unit, root_pipeline_id, question_id, synonym_id, model_registry,model_registry_id, category, status, stage, batch_id";
     public static final String CREATE_TABLE_COLUMN = "created_on timestamp NOT NULL,created_user_id varchar(255) NOT NULL,last_updated_on timestamp NULL,last_updated_user_id varchar(255) NULL,transaction_id bigserial NOT NULL,tenant_id int8 NULL,  group_id int4 null,vqa_score numeric(10, 2) NULL,origin_id varchar(255) NOT NULL, paper_no int4 NOT NULL," +
@@ -54,7 +49,7 @@ public class TrinityModelAction implements IActionExecution {
 
     private final Marker aMarker;
     private final AtomicInteger counter = new AtomicInteger();
-    private static String httpClientTimeout = new String();
+    private static String httpClientTimeout = "";
 
 
     public TrinityModelAction(final ActionExecutionAudit action, final Logger log,
@@ -62,12 +57,12 @@ public class TrinityModelAction implements IActionExecution {
         this.trinityModel = (TrinityModel) trinityModel;
         this.action = action;
         this.log = log;
-        this.tenantId= Long.valueOf(action.getContext().get("tenant_id"));
+        this.tenantId = Long.valueOf(action.getContext().get("tenant_id"));
         this.aMarker = MarkerFactory.getMarker(" TrinityModel:" + this.trinityModel.getName());
         httpClientTimeout = Optional.ofNullable(action.getContext().get("okhttp.client.timeout")).orElse("100");
     }
 
-    private List<TrinityInputAttribute> attributeList(ObjectMapper objectMapper,String jsonString)throws JsonProcessingException{
+    private List<TrinityInputAttribute> attributeList(ObjectMapper objectMapper, String jsonString) throws JsonProcessingException {
         List<TrinityInputAttribute> customObjects = objectMapper.readValue(jsonString, new TypeReference<>() {
         });
         return customObjects;
@@ -92,7 +87,6 @@ public class TrinityModelAction implements IActionExecution {
             });
 
 
-
             // Create DDL
 
             jdbi.useTransaction(handle -> handle.execute("create table if not exists " + trinityModel.getResponseAs() + " ( " + CREATE_TABLE_COLUMN + ");"));
@@ -101,7 +95,7 @@ public class TrinityModelAction implements IActionExecution {
             ObjectMapper objectMapper1 = new ObjectMapper();
 
             for (TrinityModelQueryResult trinityModelQueryResult : trinityModelQueryResults) {
-                final List<TrinityInputAttribute> attributes = attributeList(objectMapper1, trinityModelQueryResult.getAttributes() );
+                final List<TrinityInputAttribute> attributes = attributeList(objectMapper1, trinityModelQueryResult.getAttributes());
                 requestTrinityModelLineItems.add(TrinityModelLineItem.builder()
                         .attributes(attributes)
                         .filePath(trinityModelQueryResult.getFilePath())
@@ -117,7 +111,7 @@ public class TrinityModelAction implements IActionExecution {
                         .modelRegistryId(trinityModelQueryResult.getModelRegistryId())
                         .batchId(trinityModelQueryResult.getBatchId())
                         .build());
-                log.info(aMarker,"Input Query Result got- {} ", trinityModelQueryResult);
+                log.info(aMarker, "Input Query Result got- {} ", trinityModelQueryResult);
             }
 
 //            Map<String, Map<String, List<TrinityModelQueryResult>>> listTrinityModelQueryResult = trinityModelQueryResults.stream().collect(Collectors.groupingBy(TrinityModelQueryResult::getFilePath, Collectors.groupingBy(TrinityModelQueryResult::getPaperType)));
@@ -131,7 +125,7 @@ public class TrinityModelAction implements IActionExecution {
             String trinityUrl = trinityModel.getRequestUrl();
             final List<String> nodes = Optional.ofNullable(trinityUrl).map(s -> Arrays.asList(s.split(","))).orElse(Collections.emptyList());
 
-            doProcess(requestTrinityModelLineItems, nodes,mapper);
+            doProcess(requestTrinityModelLineItems, nodes, mapper);
         } catch (Exception e) {
             log.error(aMarker, "Error in trinity model attribution action", e);
             throw new HandymanException("Error in trinity model attribution action", e, action);
@@ -139,7 +133,7 @@ public class TrinityModelAction implements IActionExecution {
 
     }
 
-    private void doProcess(final List<TrinityModelLineItem> assetBatch, List<String> nodes,ObjectMapper mapper) {
+    private void doProcess(final List<TrinityModelLineItem> assetBatch, List<String> nodes, ObjectMapper mapper) {
         final int forkBatchSize;
         if (trinityModel.getForkBatchSize() != null) {
             forkBatchSize = Integer.parseInt(trinityModel.getForkBatchSize());
@@ -151,15 +145,15 @@ public class TrinityModelAction implements IActionExecution {
             if (coproEndpointNodeCount > 0) {
                 int assetBatchSize = assetBatch.size();
                 final int batchCount = (assetBatchSize / forkBatchSize) > 0 ? (assetBatchSize / forkBatchSize) : 1;
-                log.info(aMarker, " batchsize - {}, copro-endpoint-node-size - {}, forkBatchSize - {}, donut-line items {} ",batchCount,coproEndpointNodeCount,forkBatchSize, assetBatchSize);
-                if (forkBatchSize > 1 ) {
+                log.info(aMarker, " batchsize - {}, copro-endpoint-node-size - {}, forkBatchSize - {}, donut-line items {} ", batchCount, coproEndpointNodeCount, forkBatchSize, assetBatchSize);
+                if (forkBatchSize > 1) {
 
                     final List<List<TrinityModelLineItem>> partitionedAssetBatch = Lists.partition(assetBatch, forkBatchSize);
                     log.info(aMarker, "vqa running in parallel, partitionedAssetBatch {} ", partitionedAssetBatch);
 
-                    partitionedAssetBatch.forEach(assetBatchItem ->  {
+                    partitionedAssetBatch.forEach(assetBatchItem -> {
                         try {
-                            computeProcess(coproEndpointNodeCount, assetBatchItem, nodes,mapper,forkBatchSize);
+                            computeProcess(coproEndpointNodeCount, assetBatchItem, nodes, mapper, forkBatchSize);
                         } catch (InterruptedException e) {
                             throw new HandymanException("");
                         }
@@ -167,8 +161,8 @@ public class TrinityModelAction implements IActionExecution {
                     });
 
                 } else {
-                    log.info(aMarker, "vqa running in sequential, batchsize - {}, copro-endpoint-node-size - {}, forkBatchSize - {}, donut-line items {} ",batchCount,coproEndpointNodeCount,forkBatchSize, assetBatchSize);
-                    computeProcess(coproEndpointNodeCount, assetBatch, nodes,mapper,forkBatchSize);
+                    log.info(aMarker, "vqa running in sequential, batchsize - {}, copro-endpoint-node-size - {}, forkBatchSize - {}, donut-line items {} ", batchCount, coproEndpointNodeCount, forkBatchSize, assetBatchSize);
+                    computeProcess(coproEndpointNodeCount, assetBatch, nodes, mapper, forkBatchSize);
                 }
 
             }
@@ -180,32 +174,32 @@ public class TrinityModelAction implements IActionExecution {
         }
     }
 
-    private void computeProcess(final int nodeSize, final List<TrinityModelLineItem> assetBatchItem, List<String> nodes,ObjectMapper mapper,int forkBatchSize) throws InterruptedException {
+    private void computeProcess(final int nodeSize, final List<TrinityModelLineItem> assetBatchItem, List<String> nodes, ObjectMapper mapper, int forkBatchSize) throws InterruptedException {
         final Jdbi jdbi = ResourceAccess.rdbmsJDBIConn(trinityModel.getResourceConn());
         final ExecutorService executorService = Executors.newFixedThreadPool(forkBatchSize);
         final CountDownLatch countDownLatch = new CountDownLatch(assetBatchItem.size());
 
         try {
-            log.info("compute process for vqa with assetBatchItem {}",assetBatchItem);
+            log.info("compute process for vqa with assetBatchItem {}", assetBatchItem);
             assetBatchItem.forEach(asset -> executorService.submit(() -> {
                 try {
 
-                    log.info("submitting new work with thread name {}",Thread.currentThread().getName());
+                    log.info("submitting new work with thread name {}", Thread.currentThread().getName());
                     doWork(nodeSize, nodes, mapper, asset, jdbi, assetBatchItem);
-                }finally {
-                    log.info("completed new work with thread name {}",Thread.currentThread().getName());
+                } finally {
+                    log.info("completed new work with thread name {}", Thread.currentThread().getName());
 
                     countDownLatch.countDown();
                 }
 
             }));
 
-        }finally {
+        } finally {
             countDownLatch.await();
             log.info("completed batch ");
 
         }
-        if(!executorService.isShutdown()){
+        if (!executorService.isShutdown()) {
             executorService.shutdown();
             log.info("shutting down executor service ");
         }
@@ -219,25 +213,24 @@ public class TrinityModelAction implements IActionExecution {
         final String batchId = asset.getBatchId();
 
 
-
         try {
             final List<TrinityInputAttribute> attributes = asset.getAttributes();
             final String node = nodes.get(counter.incrementAndGet() % nodeSize);
 
             if (log.isInfoEnabled()) {
                 log.info(aMarker, "1. preparing {} for rest api call ", attributes.size());
-                log.info(aMarker, "2. info's are {}, {}, {}, {}, {}, {}, {}", asset.getFilePath(), asset.getPaperType(), asset.getAttributes(), asset.getModelRegistry(), asset.getTenantId(),asset.getPaperNo(), asset.getGroupId());
+                log.info(aMarker, "2. info's are {}, {}, {}, {}, {}, {}, {}", asset.getFilePath(), asset.getPaperType(), asset.getAttributes(), asset.getModelRegistry(), asset.getTenantId(), asset.getPaperNo(), asset.getGroupId());
             }
             String tritonRequestActivator = action.getContext().get("triton.request.activator");
 
             if (Objects.equals("false", tritonRequestActivator)) {
-                log.info("Triton request activator : {} , Copro API running in legacy mode",tritonRequestActivator);
+                log.info("Triton request activator : {} , Copro API running in legacy mode", tritonRequestActivator);
 
-                coproRequestBuilder(node,asset, jdbi, mapper, assetBatchItem, batchId);
+                coproRequestBuilder(node, asset, jdbi, mapper, assetBatchItem, batchId);
             } else {
-                log.info("Triton request activator : {} , Copro API running in legacy mode",tritonRequestActivator);
+                log.info("Triton request activator : {} , Copro API running in legacy mode", tritonRequestActivator);
 
-                tritonRequestBuilder(node,asset, jdbi, mapper, assetBatchItem, batchId);
+                tritonRequestBuilder(node, asset, jdbi, mapper, assetBatchItem, batchId);
             }
 
         } catch (JsonProcessingException e) {
@@ -252,26 +245,26 @@ public class TrinityModelAction implements IActionExecution {
         }
     }
 
-    private void tritonRequestBuilder(String node, TrinityModelLineItem asset, Jdbi jdbi,ObjectMapper objectMapper, List<TrinityModelLineItem> assetBatchItem, String batchId) throws JsonProcessingException {
-        final String trinityModelResultLineItems = new TrinityModelApiCaller(this, node,log, action).computeTriton(asset, action);
+    private void tritonRequestBuilder(String node, TrinityModelLineItem asset, Jdbi jdbi, ObjectMapper objectMapper, List<TrinityModelLineItem> assetBatchItem, String batchId) throws JsonProcessingException {
+        final String trinityModelResultLineItems = new TrinityModelApiCaller(this, node, log, action).computeTriton(asset, action, batchId);
         TrinityModelResponse trinityModelResponse = objectMapper.readValue(trinityModelResultLineItems, new TypeReference<>() {
         });
         trinityModelResponse.getOutputs().forEach(trinityModelOutput -> trinityModelOutput.getData().forEach(trinityModelResultLineItem -> {
             try {
-                extractedTritonOuputDataResponse(trinityModelResultLineItem, jdbi, asset, "", "",objectMapper, assetBatchItem, batchId);
+                extractedTritonOuputDataResponse(trinityModelResultLineItem, jdbi, asset, "", "", objectMapper, assetBatchItem, batchId);
             } catch (JsonProcessingException e) {
                 throw new RuntimeException(e);
             }
         }));
     }
 
-    private void coproRequestBuilder(String node, TrinityModelLineItem asset, Jdbi jdbi,ObjectMapper mapper, List<TrinityModelLineItem> assetBatchItem, String batchId) throws JsonProcessingException {
-        final String trinityModelResultLineItems = new TrinityModelApiCaller(this, node,log, action).computeCopro(asset,action);
-        extractedCoproOutputResponse(trinityModelResultLineItems, jdbi, asset ,"", "",  mapper, assetBatchItem, batchId);
+    private void coproRequestBuilder(String node, TrinityModelLineItem asset, Jdbi jdbi, ObjectMapper mapper, List<TrinityModelLineItem> assetBatchItem, String batchId) throws JsonProcessingException {
+        final String trinityModelResultLineItems = new TrinityModelApiCaller(this, node, log, action).computeCopro(asset, action);
+        extractedCoproOutputResponse(trinityModelResultLineItems, jdbi, asset, "", "", mapper, assetBatchItem, batchId);
 
     }
 
-    private void extractedTritonOuputDataResponse(String trinityModelDataItems, Jdbi jdbi,TrinityModelLineItem asset,String modelName, String modelVersion, ObjectMapper objectMapper, List<TrinityModelLineItem> assetBatchItem, String batchId) throws JsonProcessingException {
+    private void extractedTritonOuputDataResponse(String trinityModelDataItems, Jdbi jdbi, TrinityModelLineItem asset, String modelName, String modelVersion, ObjectMapper objectMapper, List<TrinityModelLineItem> assetBatchItem, String batchId) throws JsonProcessingException {
         String databaseDecryption = action.getContext().get("database.decryption.activator");
         String applicationName = "APP";
         String pipelineName = "KVP Extraction";
@@ -303,7 +296,6 @@ public class TrinityModelAction implements IActionExecution {
             JsonNode decryptedData = data.get("decryptedData");
 
 
-
             log.info("TrinityModelLineItem size {}", trinityModelDataItem.getAttributes().size());
 
             log.info(aMarker, "completed {}", trinityModelDataItem.getAttributes().size());
@@ -320,9 +312,9 @@ public class TrinityModelAction implements IActionExecution {
                         Float scores = resultLineItem.getScores();
                         String predictedAttributionValue;
 
-                        if (Objects.equals("true",databaseDecryption)){
+                        if (Objects.equals("true", databaseDecryption)) {
                             predictedAttributionValue = CipherStreamUtil.replaceQuotes(String.valueOf(decryptedData.get(resultLineItem.getQuestionId().toString())));
-                        }else {
+                        } else {
                             predictedAttributionValue = resultLineItem.getPredictedAttributionValue();
                         }
 
@@ -334,10 +326,10 @@ public class TrinityModelAction implements IActionExecution {
                                 .bind("imageDpi", trinityModelDataItem.getImageDPI())
                                 .bind("imageWidth", trinityModelDataItem.getImageWidth())
                                 .bind("imageHeight", trinityModelDataItem.getImageHeight())
-                                .bind("qnCategory",trinityModelDataItem.getQnCategory())
+                                .bind("qnCategory", trinityModelDataItem.getQnCategory())
                                 .bind("extractedImageUnit", trinityModelDataItem.getExtractedImageUnit())
-                                .bind("questionId",resultLineItem.getQuestionId())
-                                .bind("synonymId",resultLineItem.getSynonymId())
+                                .bind("questionId", resultLineItem.getQuestionId())
+                                .bind("synonymId", resultLineItem.getSynonymId())
                                 .bind("tenantId", trinityModelDataItem.getTenantId())
                                 .bind("modelRegistry", asset.getModelRegistry())
                                 .bind("paperNo", trinityModelDataItem.getPaperNo())
@@ -349,14 +341,14 @@ public class TrinityModelAction implements IActionExecution {
                                 .bind("modelRegistryId", trinityModelDataItem.getModelRegistryId())
                                 .bind("status", "COMPLETED")
                                 .bind("stage", "VQA_TRANSACTION")
-                                .bind("batchId", batchId)
+                                .bind("batchId", trinityModelDataItem.getBatchId())
                                 .add();
                         log.info(aMarker, "Output triton response bind: {}, {}", trinityModelDataItem, resultLineItem);
                     });
-                    try{
+                    try {
                         int[] counts = batch.execute();
                         log.info(aMarker, " persisted {} in trinity model_action", counts);
-                    }catch (Exception e){
+                    } catch (Exception e) {
                         log.info(aMarker, " persisted {} in trinity model_action", e);
                     }
                 });
@@ -367,8 +359,8 @@ public class TrinityModelAction implements IActionExecution {
             throw new RuntimeException(e);
         }
     }
-    private void extractedCoproOutputResponse (String trinityModelDataItems, Jdbi jdbi, TrinityModelLineItem asset, String modelName, String modelVersion, ObjectMapper objectMapper,  List<TrinityModelLineItem> assetBatchItem, String batchId)
-    {
+
+    private void extractedCoproOutputResponse(String trinityModelDataItems, Jdbi jdbi, TrinityModelLineItem asset, String modelName, String modelVersion, ObjectMapper objectMapper, List<TrinityModelLineItem> assetBatchItem, String batchId) {
 
         try {
 
@@ -395,10 +387,10 @@ public class TrinityModelAction implements IActionExecution {
                                 .bind("imageWidth", trinityModelDataItem.getImageWidth())
                                 .bind("imageHeight", trinityModelDataItem.getImageHeight())
                                 .bind("extractedImageUnit", trinityModelDataItem.getExtractedImageUnit())
-                                .bind("questionId",resultLineItem.getQuestionId())
-                                .bind("synonymId",resultLineItem.getSynonymId())
+                                .bind("questionId", resultLineItem.getQuestionId())
+                                .bind("synonymId", resultLineItem.getSynonymId())
                                 .bind("tenantId", trinityModelDataItem.getTenantId())
-                                .bind("qnCategory",trinityModelDataItem.getQnCategory())
+                                .bind("qnCategory", trinityModelDataItem.getQnCategory())
                                 .bind("modelRegistry", asset.getModelRegistry())
                                 .bind("paperNo", trinityModelDataItem.getPaperNo())
                                 .bind("originId", trinityModelDataItem.getOriginId())
@@ -413,10 +405,10 @@ public class TrinityModelAction implements IActionExecution {
                                 .add();
                         log.info(aMarker, "Output copro response bind: {}, {}", trinityModelDataItem, resultLineItem);
                     });
-                    try{
+                    try {
                         int[] counts = batch.execute();
                         log.info(aMarker, " persisted {} in trinity model_action", counts);
-                    }catch (Exception e){
+                    } catch (Exception e) {
                         log.info(aMarker, " persisted {} in trinity model_action", e);
                     }
 

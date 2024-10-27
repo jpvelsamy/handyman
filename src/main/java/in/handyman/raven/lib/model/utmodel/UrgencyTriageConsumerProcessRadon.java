@@ -145,8 +145,8 @@ public class UrgencyTriageConsumerProcessRadon implements CoproProcessor.Consume
                         .message(response.message())
                         .rootPipelineId(entity.getRootPipelineId())
                         .batchId(entity.getBatchId())
-                                .createdOn(entity.getCreatedOn())
-                                .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
+                        .createdOn(entity.getCreatedOn())
+                        .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
                         .build());
                 log.error(aMarker, "The Exception occurred in urgency triage {}", response);
             }

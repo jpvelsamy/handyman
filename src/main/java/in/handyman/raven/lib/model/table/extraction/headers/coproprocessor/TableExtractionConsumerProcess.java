@@ -191,7 +191,7 @@ public class TableExtractionConsumerProcess implements CoproProcessor.ConsumerPr
 //                        throw new HandymanException(e);
 //                    }
                     try {
-                        if(!tableOutputResponse1.getTableResponse().getTableData().getColumnHeaders().isEmpty() && !tableOutputResponse1.getTableResponse().getTableData().getData().isEmpty()){
+                        if (!tableOutputResponse1.getTableResponse().getTableData().getColumnHeaders().isEmpty() && !tableOutputResponse1.getTableResponse().getTableData().getData().isEmpty()) {
 
                             String tableResponseStr = objectMapper.writeValueAsString(tableOutputResponse1.getTableResponse().getTableData());
                             String tableBboxStr = objectMapper.writeValueAsString(tableOutputResponse1.getBboxes());
@@ -224,7 +224,7 @@ public class TableExtractionConsumerProcess implements CoproProcessor.ConsumerPr
                         }
 
                     } catch (JsonProcessingException e) {
-                        throw new HandymanException("Cannot process the json input request ",e);
+                        throw new HandymanException("Cannot process the json input request ", e);
                     }
 
 

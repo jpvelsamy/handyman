@@ -5,13 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import in.handyman.raven.actor.HandymanActorSystemAccess;
 import in.handyman.raven.lambda.doa.AbstractAudit;
 import in.handyman.raven.lambda.doa.IPipeline;
-import in.handyman.raven.util.UniqueID;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
 @Getter
@@ -25,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class PipelineExecutionAudit extends AbstractAudit implements IPipeline {
 
-    private Long pipelineId ;
+    private Long pipelineId;
 
     private String modeOfExecution;
     private String hostName;

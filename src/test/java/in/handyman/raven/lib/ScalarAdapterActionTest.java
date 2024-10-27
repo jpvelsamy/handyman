@@ -206,7 +206,7 @@ class ScalarAdapterActionTest {
             endIndex--;
         }
         if (startIndex > endIndex) {
-            System.out.println(""); // No non-alphabetic characters remaining
+            System.out.println(); // No non-alphabetic characters remaining
         }
 
 //        System.out.println(text.substring(startIndex, endIndex + 1));

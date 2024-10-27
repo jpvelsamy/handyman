@@ -9,11 +9,7 @@ import in.handyman.raven.lambda.action.IActionExecution;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.model.ZeroShotClassifier;
 import in.handyman.raven.util.ExceptionUtil;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -50,7 +46,7 @@ public class ZeroShotClassifierAction implements IActionExecution {
 
     @Override
     public void execute() throws Exception {
-        log.info(aMarker, "Zero Short Classifier Action for {} has been started" , zeroShotClassifier.getName());
+        log.info(aMarker, "Zero Short Classifier Action for {} has been started", zeroShotClassifier.getName());
         final OkHttpClient httpclient = new OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.MINUTES)
                 .writeTimeout(10, TimeUnit.MINUTES)
@@ -83,7 +79,7 @@ public class ZeroShotClassifierAction implements IActionExecution {
                 log.error(aMarker, "The Failure Response {} --> {}", name, responseBody);
                 throw new HandymanException(responseBody);
             }
-            log.info(aMarker, "Zero Short Classifier Action for {} has been completed" , zeroShotClassifier.getName());
+            log.info(aMarker, "Zero Short Classifier Action for {} has been completed", zeroShotClassifier.getName());
         } catch (Exception e) {
             action.getContext().put(name.concat(".error"), "true");
             action.getContext().put(name.concat(".errorMessage"), e.getMessage());

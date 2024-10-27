@@ -44,6 +44,6 @@ public class TableExtractionOutputTable implements CoproProcessor.Entity {
         return Stream.of(this.originId, this.groupId, this.tenantId, this.templateId, this.processedFilePath,
                 this.paperNo, this.status, this.stage, this.message, this.createdOn, this.processId,
                 this.rootPipelineId, this.tableResponse, this.bboxes, this.croppedImage, this.modelName,
-                this.truthEntityId, this.sorContainerId, this.channelId,this.batchId).collect(Collectors.toList());
+                this.truthEntityId, this.sorContainerId, this.channelId, this.batchId).collect(Collectors.toList());
     }
 }

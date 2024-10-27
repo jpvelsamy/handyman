@@ -9,11 +9,7 @@ import in.handyman.raven.lambda.action.IActionExecution;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.model.DocumentClassification;
 import in.handyman.raven.util.ExceptionUtil;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -50,7 +46,7 @@ public class DocumentClassificationAction implements IActionExecution {
 
     @Override
     public void execute() throws Exception {
-        log.info(aMarker, "Document Classification Action for {} has been started" , documentClassification.getName());
+        log.info(aMarker, "Document Classification Action for {} has been started", documentClassification.getName());
         final OkHttpClient httpclient = new OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.MINUTES)
                 .writeTimeout(10, TimeUnit.MINUTES)
@@ -84,7 +80,7 @@ public class DocumentClassificationAction implements IActionExecution {
                 action.getContext().put(name.concat(".errorMessage"), responseBody);
                 log.error(aMarker, "The Failure Response {} --> {}", name, responseBody);
             }
-            log.info(aMarker, "Document Classification Action for {} has been completed" , documentClassification.getName());
+            log.info(aMarker, "Document Classification Action for {} has been completed", documentClassification.getName());
         } catch (Exception e) {
             action.getContext().put(name.concat(".error"), "true");
             action.getContext().put(name.concat(".errorMessage"), e.getMessage());

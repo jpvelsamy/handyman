@@ -2,7 +2,6 @@ package in.handyman.raven.lib.model.bulletin.detection;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
@@ -70,8 +69,8 @@ public class BulletinExtractionConsumerProcess implements CoproProcessor.Consume
         bulletinExtractionRequest.setInput(filePath);
         bulletinExtractionRequest.setTask("Bulletin");
         bulletinExtractionRequest.setOutputDir(entity.getOutputDir());
-        List<BulletinExtractionLineItems> bulletinExtractionRequestLineItem=new ArrayList<>();
-        BulletinExtractionLineItems bulletinExtractionLineItems1=new BulletinExtractionLineItems();
+        List<BulletinExtractionLineItems> bulletinExtractionRequestLineItem = new ArrayList<>();
+        BulletinExtractionLineItems bulletinExtractionLineItems1 = new BulletinExtractionLineItems();
         bulletinExtractionLineItems1.setPrompt(entity.getPrompt());
         bulletinExtractionLineItems1.setSectionHeader(entity.getSectionHeader());
 
@@ -105,11 +104,11 @@ public class BulletinExtractionConsumerProcess implements CoproProcessor.Consume
 
 
         if (Objects.equals("false", tritonRequestActivator)) {
-            log.info("Triton request activator variable: {} value: {}, Copro API running in legacy mode and request {}", TRITON_REQUEST_ACTIVATOR, tritonRequestActivator,jsonInputRequest);
+            log.info("Triton request activator variable: {} value: {}, Copro API running in legacy mode and request {}", TRITON_REQUEST_ACTIVATOR, tritonRequestActivator, jsonInputRequest);
             Request request = new Request.Builder().url(endpoint).post(RequestBody.create(jsonInputRequest, MEDIA_TYPE_JSON)).build();
             coproResponseBuider(entity, request, parentObj);
         } else {
-            log.info("Triton request activator variable: {} value: {}, Copro API running in Triton mode and request {}", TRITON_REQUEST_ACTIVATOR, tritonRequestActivator,jsonRequest);
+            log.info("Triton request activator variable: {} value: {}, Copro API running in Triton mode and request {}", TRITON_REQUEST_ACTIVATOR, tritonRequestActivator, jsonRequest);
             Request request = new Request.Builder().url(endpoint).post(RequestBody.create(jsonRequest, MEDIA_TYPE_JSON)).build();
             tritonRequestBuilder(entity, request, parentObj);
         }
@@ -142,9 +141,9 @@ public class BulletinExtractionConsumerProcess implements CoproProcessor.Consume
                         .message(response.message())
                         .createdOn(Timestamp.valueOf(LocalDateTime.now()))
                         .rootPipelineId(rootPipelineId)
-                                .process(entity.getProcess())
-                                .processId(entity.getProcessId())
-                                .outputDir(entity.getOutputDir())
+                        .process(entity.getProcess())
+                        .processId(entity.getProcessId())
+                        .outputDir(entity.getOutputDir())
                         .batchId(entity.getBatchId())
                         .build());
                 log.info(aMarker, "Error in getting response {}", response.message());
@@ -267,7 +266,6 @@ public class BulletinExtractionConsumerProcess implements CoproProcessor.Consume
                 }
 
 
-
             });
 
 
@@ -330,7 +328,6 @@ public class BulletinExtractionConsumerProcess implements CoproProcessor.Consume
                 } catch (JsonProcessingException e) {
                     throw new RuntimeException(e);
                 }
-
 
 
             });

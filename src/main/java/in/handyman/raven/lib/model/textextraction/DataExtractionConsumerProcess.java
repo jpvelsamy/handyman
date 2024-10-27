@@ -13,23 +13,14 @@ import in.handyman.raven.lib.model.triton.TritonDataTypes;
 import in.handyman.raven.lib.model.triton.TritonInputRequest;
 import in.handyman.raven.lib.model.triton.TritonRequest;
 import in.handyman.raven.util.ExceptionUtil;
-
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
 import java.io.File;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerProcess<DataExtractionInputTable, DataExtractionOutputTable> {
@@ -53,7 +44,7 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
         this.log = log;
         this.aMarker = aMarker;
         this.action = action;
-        this.pageContentMinLength=pageContentMinLength;
+        this.pageContentMinLength = pageContentMinLength;
     }
 
 
@@ -89,7 +80,6 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
         dataExtractionData.setInputFilePath(filePath);
         dataExtractionData.setBatchId(batchId);
         String jsonInputRequest = objectMapper.writeValueAsString(dataExtractionData);
-
 
 
         TritonRequest requestBody = new TritonRequest();
@@ -200,11 +190,10 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
         String databaseEncryption = action.getContext().get("database.decryption.activator");
         String templateName = "";
 
-        if (Objects.equals("true", databaseEncryption))
-        {
+        if (Objects.equals("true", databaseEncryption)) {
             JSONObject decryptData = new JSONObject();
-            decryptData.put("pageContent",dataExtractionDataItem.getPageContent());
-            decryptData.put("templateName",dataExtractionDataItem.getTemplateName());
+            decryptData.put("pageContent", dataExtractionDataItem.getPageContent());
+            decryptData.put("templateName", dataExtractionDataItem.getTemplateName());
 
             ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
             CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
@@ -214,18 +203,18 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
             ObjectMapper decryptionParsing = new ObjectMapper();
             JsonNode data = decryptionParsing.readTree(decryptionCall);
             JsonNode decryptedData = data.get("decryptedData");
-            if(decryptedData.has("templateName")){
+            if (decryptedData.has("templateName")) {
                 templateName = decryptedData.get("templateName").asText();
-            }else {
-               log.info("No Key named template name");
+            } else {
+                log.info("No Key named template name");
             }
-            if(decryptedData.has("pageContent")){
+            if (decryptedData.has("pageContent")) {
                 pageContent = decryptedData.get("pageContent").asText();
-            }else {
+            } else {
                 log.info("No Key named pageContent");
             }
 
-        }else {
+        } else {
 
             templateName = dataExtractionDataItem.getTemplateName();
             pageContent = dataExtractionDataItem.getPageContent();
@@ -250,13 +239,12 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
         String applicationName = "APP";
         String pipelineName = "TEXT EXTRACTION";
         String databaseEncryption = action.getContext().get("database.decryption.activator");
-        String pageContent ="";
+        String pageContent = "";
 
-        if (Objects.equals("true", databaseEncryption))
-        {
+        if (Objects.equals("true", databaseEncryption)) {
             JSONObject decryptData = new JSONObject();
-            decryptData.put("pageContent",stringDataItem);
-            decryptData.put("templateName",entity.getTemplateName());
+            decryptData.put("pageContent", stringDataItem);
+            decryptData.put("templateName", entity.getTemplateName());
 
             ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
             CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
@@ -266,18 +254,18 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
             ObjectMapper decryptionParsing = new ObjectMapper();
             JsonNode data = decryptionParsing.readTree(decryptionCall);
             JsonNode decryptedData = data.get("decryptedData");
-            if(decryptedData.has("templateName")){
+            if (decryptedData.has("templateName")) {
                 templateName = CipherStreamUtil.replaceQuotes(decryptedData.get("templateName").asText());
-            }else {
+            } else {
                 log.info("No Key named template name");
             }
-            if(decryptedData.has("pageContent")){
+            if (decryptedData.has("pageContent")) {
                 pageContent = CipherStreamUtil.replaceQuotes(decryptedData.get("pageContent").asText());
-            }else {
+            } else {
                 log.info("No Key named pageContent");
             }
 
-        }else {
+        } else {
             templateName = entity.getTemplateName();
             pageContent = contentString;
             log.info("encryption is set to false");

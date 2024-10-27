@@ -18,7 +18,7 @@ public class NumericAdapter implements AdapterInterface {
     }
 
     String validateSpecialCharacters(String specialCharacters, String input) {
-        return AlphaAdapter.replaceSplChars(specialCharacters,input);
+        return AlphaAdapter.replaceSplChars(specialCharacters, input);
     }
 
     @Override

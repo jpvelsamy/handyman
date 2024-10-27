@@ -14,7 +14,7 @@ import java.util.Map;
 @Builder
 public class ZeroShotClassifierKeyfilter {
 
-        private Map<String,List<String>> keysToFilter;
+    private Map<String, List<String>> keysToFilter;
 
 
 }

@@ -1,23 +1,19 @@
 package in.handyman.raven.lib.model.common;
 
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
+import in.handyman.raven.lib.CipherStreamUtil;
 import in.handyman.raven.lib.CoproProcessor;
 import in.handyman.raven.lib.model.common.copro.ComparisonDataItemCopro;
-import in.handyman.raven.lib.model.textextraction.DataExtractionDataItem;
 import in.handyman.raven.lib.model.triton.ConsumerProcessApiStatus;
 import in.handyman.raven.lib.model.triton.PipelineName;
 import in.handyman.raven.lib.model.triton.TritonInputRequest;
 import in.handyman.raven.lib.model.triton.TritonRequest;
 import in.handyman.raven.util.ExceptionUtil;
-import in.handyman.raven.lib.CipherStreamUtil;
-import in.handyman.raven.util.HLogger;
-import java.util.stream.IntStream;
 import okhttp3.*;
 import org.jetbrains.annotations.NotNull;
 import org.json.JSONObject;
@@ -28,10 +24,11 @@ import java.io.IOException;
 import java.net.URL;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
 
 
 public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProcess<IntellimatchInputTable, IntellimatchOutputTable> {
@@ -55,7 +52,7 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
     public IntellimatchConsumerProcess(Logger log, Marker aMarker, ActionExecutionAudit action) {
         this.log = log;
         this.aMarker = aMarker;
-        this.mapper = new ObjectMapper();
+        mapper = new ObjectMapper();
         this.action = action;
 
 
@@ -83,7 +80,7 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
             String tritonRequestActivator = action.getContext().get(TRITON_REQUEST_ACTIVATOR);
             String jsonRequest = objectMapper.writeValueAsString(tritonInputRequest);
             if (Objects.equals("false", tritonRequestActivator)) {
-                log.info(aMarker, "coproProcessor consumer process running with copro legacy request builder with url {}", endpoint );
+                log.info(aMarker, "coproProcessor consumer process running with copro legacy request builder with url {}", endpoint);
                 Request request = new Request.Builder().url(endpoint)
                         .post(RequestBody.create(jsonInputRequest, MEDIA_TYPE_JSON)).build();
                 coproRequestBuider(result, request, parentObj);
@@ -111,7 +108,7 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
                     status(ConsumerProcessApiStatus.COMPLETED.getStatusDescription()).
                     stage(CONTROL_DATA_PROCESS_NAME).
                     message("data insertion is completed").
-                            batchId(result.getBatchId()).
+                    batchId(result.getBatchId()).
                     build()
             );
         }
@@ -126,6 +123,8 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
         Long actionId = action.getActionId();
         Long rootpipelineId = result.getRootPipelineId();
         String inputSentence = "";
+        String batchId = result.getBatchId();
+
 
         String encryptionEnable = action.getContext().get("encryption.activator");
         String encryptionCall = "";
@@ -136,7 +135,7 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
             if (Objects.equals("true", encryptionEnable)) {
                 JSONObject inputJson = new JSONObject();
                 inputJson.put("sentenceKey", result.getExtractedValue());
-                inputJson.put("actualValue",result.getActualValue());
+                inputJson.put("actualValue", result.getActualValue());
 
 
                 ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
@@ -151,29 +150,27 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
                 JsonNode encryptedData = data.get("encryptedData");
 
                 if (Objects.equals("true", encryptionEnable)) {
-                        if (encryptedData.has("sentenceKey")) {
-                            sentence = Collections.singletonList( CipherStreamUtil.replaceQuotes(encryptedData.get("sentenceKey").asText()));
-                        } else {
-                            log.info("has no sentenceKey");
-                        }
-                        if(encryptedData.has("actualValue")){
-                            inputSentence = CipherStreamUtil.replaceQuotes(encryptedData.get("actualValue").asText());
-                        }
+                    if (encryptedData.has("sentenceKey")) {
+                        sentence = Collections.singletonList(CipherStreamUtil.replaceQuotes(encryptedData.get("sentenceKey").asText()));
+                    } else {
+                        log.info("has no sentenceKey");
+                    }
+                    if (encryptedData.has("actualValue")) {
+                        inputSentence = CipherStreamUtil.replaceQuotes(encryptedData.get("actualValue").asText());
+                    }
 
-                    }else {
-                            log.info("has no actualValue");
-                     }
+                } else {
+                    log.info("has no actualValue");
+                }
             } else {
                 // Handle the case where the value is not a List<String>
                 sentence = Collections.singletonList(result.getExtractedValue());
                 inputSentence = result.getActualValue();
             }
 
-        }catch (Exception e){
-            log.info("error occured due to key:"+e);
+        } catch (Exception e) {
+            log.info("error occured due to key:" + e);
         }
-
-
 
 
 //        String encryptionActivator = action.getContext().get("encryption.activator");
@@ -208,7 +205,6 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
 //        }
 
 
-
         ComparisonPayload comparisonPayload = new ComparisonPayload();
         comparisonPayload.setRootPipelineId(rootpipelineId);
         comparisonPayload.setActionId(actionId);
@@ -219,6 +215,7 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
         comparisonPayload.setSentences(sentence);
         comparisonPayload.setGroupId(result.getGroupId());
         comparisonPayload.setTenantId(result.getTenantId());
+        comparisonPayload.setBatchId(batchId);
         return comparisonPayload;
     }
 
@@ -264,7 +261,7 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
                 ComparisonResponse comparisonResponse = objectMappers.readValue(responseBody, ComparisonResponse.class);
                 if (comparisonResponse.getOutputs() != null && !comparisonResponse.getOutputs().isEmpty()) {
 
-                   comparisonResponse.getOutputs().forEach(o -> o.getData().forEach(comparisonDataItem -> {
+                    comparisonResponse.getOutputs().forEach(o -> o.getData().forEach(comparisonDataItem -> {
                         extractOuputDataRequest(result, parentObj, comparisonDataItem, comparisonResponse.getModelName(), comparisonResponse.getModelVersion(), action, log);
                     }));
                 }
@@ -326,10 +323,9 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
             for (ComparisonDataItem item : comparisonDataItem1) {
                 String sentence = "";
                 String inputSentence = "";
-               if (Objects.equals("true", databaseDecryption))
-                {
+                if (Objects.equals("true", databaseDecryption)) {
                     JSONObject decryptData = new JSONObject();
-                    decryptData.put("Sentence",item.getSentence());
+                    decryptData.put("Sentence", item.getSentence());
                     decryptData.put("actualValue", item.getInputSentence());
 
                     ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
@@ -341,21 +337,21 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
                     JsonNode data = decryptionParsing.readTree(decryptionCall);
                     JsonNode decryptedData = data.get("decryptedData");
 
-                    if(decryptedData.has("Sentence")){
+                    if (decryptedData.has("Sentence")) {
                         sentence = CipherStreamUtil.replaceQuotes(decryptedData.get("Sentence").asText());
-                    }else {
+                    } else {
                         log.info("No Key found:");
                     }
-                    if(decryptedData.has("actualValue")){
+                    if (decryptedData.has("actualValue")) {
                         inputSentence = CipherStreamUtil.replaceQuotes(decryptedData.get("actualValue").asText());
-                    }else {
+                    } else {
                         log.info("No Key found:");
                     }
-                }else {
-                       sentence = item.getSentence();
-                       inputSentence = item.getInputSentence();
-                        log.info("encryption is turned off");
-                    }
+                } else {
+                    sentence = item.getSentence();
+                    inputSentence = item.getInputSentence();
+                    log.info("encryption is turned off");
+                }
 
                 parentObj.add(IntellimatchOutputTable.builder().
                         fileName(result.getFileName()).
@@ -373,7 +369,7 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
                         message("data insertion is completed").
                         modelName(modelName).
                         modelVersion(modelVersion).
-                        batchId(result.getBatchId()).
+                        batchId(item.getBatchId()).
                         build());
             }
         } catch (Exception exception) {
@@ -463,8 +459,4 @@ public class IntellimatchConsumerProcess implements CoproProcessor.ConsumerProce
         // Join the words with commas to form a JSON array
         return "[" + String.join(",", words) + "]";
     }
-
-
-
-
 }

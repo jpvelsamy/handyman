@@ -10,12 +10,7 @@ import in.handyman.raven.lib.CoproProcessor;
 import in.handyman.raven.lib.model.FileMergerPdf;
 import in.handyman.raven.lib.model.filemergerpdf.copro.FileMergerDataItemCopro;
 import in.handyman.raven.lib.model.triton.PipelineName;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
+import okhttp3.*;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -35,12 +30,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -88,6 +78,7 @@ public class FileMergerPdfConsumerProcess implements CoproProcessor.ConsumerProc
                 final Long group_id = entity.getGroupId();
                 final String fileId = entity.getFileId();
                 final Long actionId = action.getActionId();
+                final String batchId = entity.getBatchId();
                 final String outputFileName = entity.getOutputFileName();
                 log.info(aMarker, "file path string {}", filePathString);
                 File file = new File(String.valueOf(filePathString));
@@ -106,6 +97,7 @@ public class FileMergerPdfConsumerProcess implements CoproProcessor.ConsumerProc
                 fileMergerPayload.setProcessId(entity.getProcessId());
                 fileMergerPayload.setGroupId(group_id);
                 fileMergerPayload.setOriginId(entity.getOriginId());
+                fileMergerPayload.setBatchId(batchId);
                 fileMergerPayload.setTenantId(tenantId);
 
                 ObjectMapper objectMapper = new ObjectMapper();
@@ -264,7 +256,7 @@ public class FileMergerPdfConsumerProcess implements CoproProcessor.ConsumerProc
                     .width(pageWidth)
                     .height(pageHeight)
                     .dpi(dpi)
-                    .batchId(entity.getBatchId())
+                    .batchId(fileMergerDataItem1.getBatchId())
                     .build());
         } catch (JsonMappingException e) {
 

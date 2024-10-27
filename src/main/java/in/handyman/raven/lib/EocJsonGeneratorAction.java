@@ -80,7 +80,9 @@ public class EocJsonGeneratorAction implements IActionExecution {
                             .originId(originId)
                             .groupId(Integer.valueOf(groupId))
                             .batchId(batchId)
-                            .eocResponse(responseBody).rootPipelineId(action.getRootPipelineId()).build();
+                            .eocResponse(responseBody)
+                            .rootPipelineId(action.getRootPipelineId())
+                            .build();
 
                     jdbi.useTransaction(handle -> {
                         handle.createUpdate("INSERT INTO outbound.eoc_response_details (document_id, eoc_id, origin_id, group_id, eoc_response, root_pipeline_id, batch_id) " +

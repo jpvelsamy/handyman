@@ -15,16 +15,16 @@ import java.util.Map;
 public class PharseMatchData {
 
 
-        private Integer rootPipelineId;
-        private Long actionId;
-        private String process;
-        private String originId;
-        private Long paperNo;
-        private String groupId;
-        private Map<String, List<String>> keysToFilter;
-        private String pageContent;
-        private String batchId;
-        private Long tenantId;
+    private Integer rootPipelineId;
+    private Long actionId;
+    private String process;
+    private String originId;
+    private Long paperNo;
+    private String groupId;
+    private Map<String, List<String>> keysToFilter;
+    private String pageContent;
+    private String batchId;
+    private Long tenantId;
 
-    }
+}
 

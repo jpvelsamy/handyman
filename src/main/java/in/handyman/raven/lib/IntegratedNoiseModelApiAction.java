@@ -47,7 +47,7 @@ public class IntegratedNoiseModelApiAction implements IActionExecution {
     private final Logger log;
 
     private final IntegratedNoiseModelApi integratedNoiseModelApi;
-    private static String httpClientTimeout = new String();
+    private static final String httpClientTimeout = "";
     private final Marker aMarker;
 
     public IntegratedNoiseModelApiAction(final ActionExecutionAudit action, final Logger log,

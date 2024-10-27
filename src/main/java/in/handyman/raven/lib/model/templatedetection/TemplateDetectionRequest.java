@@ -7,13 +7,14 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 public class TemplateDetectionRequest {
 
-        private List<TritonRequest> inputs;
+    private List<TritonRequest> inputs;
 
 }
 

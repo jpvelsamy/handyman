@@ -1,13 +1,12 @@
 package in.handyman.raven.lib.model.noiseModel;
-import in.handyman.raven.lib.CoproProcessor;
 
+import in.handyman.raven.lib.CoproProcessor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -40,14 +39,15 @@ public class NoiseModelOutputEntity implements CoproProcessor.Entity {
     private String modelVersion;
     private String batchId;
     private Timestamp lastUpdatedOn;
+
     @Override
     public List<Object> getRowData() {
-        return Stream.of( this.originId, this.paperNo,
-                this.processId, this.groupId, this.tenantId,this.inputFilePath, this.consolidatedConfidenceScore,
-                this.consolidatedClass,this.noiseModelsResult, this.hwNoiseDetectionOutput,
+        return Stream.of(this.originId, this.paperNo,
+                this.processId, this.groupId, this.tenantId, this.inputFilePath, this.consolidatedConfidenceScore,
+                this.consolidatedClass, this.noiseModelsResult, this.hwNoiseDetectionOutput,
                 this.checkNoiseDetectionOutput, this.checkboxMarkDetectionOutput,
-                this.speckleNoiseDetectionOutput, this.createdOn,this.rootPipelineId,
-                this.status,this.stage,this.message,this.modelName,this.modelVersion,this.batchId,
+                this.speckleNoiseDetectionOutput, this.createdOn, this.rootPipelineId,
+                this.status, this.stage, this.message, this.modelName, this.modelVersion, this.batchId,
                 this.lastUpdatedOn).collect(Collectors.toList());
     }
 }

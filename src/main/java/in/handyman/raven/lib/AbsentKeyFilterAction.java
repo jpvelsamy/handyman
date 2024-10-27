@@ -81,7 +81,7 @@ public class AbsentKeyFilterAction implements IActionExecution {
     @Override
     public void execute() throws Exception {
         try {
-            log.info(aMarker, "Absent Key Filter Action for {} has been started" ,absentKeyFilter.getName());
+            log.info(aMarker, "Absent Key Filter Action for {} has been started", absentKeyFilter.getName());
 
             JsonNode sorQuestionList = mapper.readTree(absentKeyFilter.getSorList());
             String sorName = sorQuestionList.get("f1").asText();
@@ -134,7 +134,7 @@ public class AbsentKeyFilterAction implements IActionExecution {
                 action.getContext().put(absentKeyFilter.getName() + "_response", absentKeyList.toString());
                 action.getContext().put(absentKeyFilter.getName().concat(".value"), "true");
             }
-            log.info(aMarker, "Absent Key Filter Action for {} has been completed" , absentKeyFilter.getName());
+            log.info(aMarker, "Absent Key Filter Action for {} has been completed", absentKeyFilter.getName());
         } catch (Exception e) {
             action.getContext().put(absentKeyFilter.getName().concat(".error"), "true");
             log.error(aMarker, "The Exception occurred ", e);

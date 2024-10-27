@@ -14,13 +14,13 @@ import java.util.List;
 @Builder
 public class QrExtractionDataItem {
 
-        @JsonProperty("decode_value")
-        private List<QrReader> decodeValue;
-        private String originId;
-        private Integer groupId;
-        private Long tenantId;
-        private Long actionId;
-        private Long rootPipelineId;
+    @JsonProperty("decode_value")
+    private List<QrReader> decodeValue;
+    private String originId;
+    private Integer groupId;
+    private Long tenantId;
+    private Long actionId;
+    private Long rootPipelineId;
 
 
 }

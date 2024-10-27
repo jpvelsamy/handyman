@@ -14,7 +14,7 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class AlchemyTableOutputEntity implements CoproProcessor.Entity{
+public class AlchemyTableOutputEntity implements CoproProcessor.Entity {
     private Integer processId;
     private Long groupId;
     private String alchemyOriginId;
@@ -31,7 +31,7 @@ public class AlchemyTableOutputEntity implements CoproProcessor.Entity{
 
     @Override
     public List<Object> getRowData() {
-        return Stream.of(this.processId, this.groupId, this.alchemyOriginId, this.pipelineOriginId,this.tableResponse, this.tenantId, this.rootPipelineId,this.stage,this.stage,this.message,this.paperNo,this.batchId).collect(Collectors.toList());
+        return Stream.of(this.processId, this.groupId, this.alchemyOriginId, this.pipelineOriginId, this.tableResponse, this.tenantId, this.rootPipelineId, this.stage, this.stage, this.message, this.paperNo, this.batchId).collect(Collectors.toList());
 
     }
 }

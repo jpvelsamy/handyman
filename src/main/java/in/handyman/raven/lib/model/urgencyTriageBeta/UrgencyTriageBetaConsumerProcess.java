@@ -10,7 +10,9 @@ import in.handyman.raven.lib.model.triton.ConsumerProcessApiStatus;
 import in.handyman.raven.lib.model.triton.PipelineName;
 import in.handyman.raven.lib.model.triton.TritonInputRequest;
 import in.handyman.raven.lib.model.triton.TritonRequest;
-import in.handyman.raven.lib.model.utmodel.*;
+import in.handyman.raven.lib.model.utmodel.UrgencyTriageInputTable;
+import in.handyman.raven.lib.model.utmodel.UrgencyTriageModelPayload;
+import in.handyman.raven.lib.model.utmodel.UrgencyTriageModelResponse;
 import in.handyman.raven.util.ExceptionUtil;
 import okhttp3.*;
 import org.jetbrains.annotations.NotNull;
@@ -94,6 +96,7 @@ public class UrgencyTriageBetaConsumerProcess implements CoproProcessor.Consumer
         urgencyTriageModelPayload.setGroupId(entity.getGroupId());
         urgencyTriageModelPayload.setPaperNo(entity.getPaperNo());
         urgencyTriageModelPayload.setOriginId(entity.getOriginId());
+        urgencyTriageModelPayload.setBatchId(entity.getBatchId());
         return urgencyTriageModelPayload;
     }
 
@@ -219,7 +222,7 @@ public class UrgencyTriageBetaConsumerProcess implements CoproProcessor.Consumer
                     .message("Urgency Triage Finished")
                     .rootPipelineId(entity.getRootPipelineId())
                     .modelVersion(modelVersion)
-                    .batchId(entity.getBatchId())
+                    .batchId(modelOuterItem.getBatchId())
                     .modelName(modelName)
                     .build());
         } catch (JsonProcessingException e) {

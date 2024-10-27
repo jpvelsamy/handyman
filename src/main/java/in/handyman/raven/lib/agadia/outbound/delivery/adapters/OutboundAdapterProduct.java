@@ -41,11 +41,7 @@ public class OutboundAdapterProduct implements OutboundInterface {
         ObjectNode payloadJson = objectMapper.createObjectNode();
         final ObjectNode objectNode = outboundFileOptions(tableInputQuerySet);
         payloadJson.put("payload", objectNode);
-        if (objectNode.isObject()) {
-            payloadJson.put("success", true);
-        } else {
-            payloadJson.put("success", false);
-        }
+        payloadJson.put("success", objectNode.isObject());
 
         payloadJson.put("responseTimeStamp", String.valueOf(LocalDateTime.now(Clock.systemDefaultZone())));
 

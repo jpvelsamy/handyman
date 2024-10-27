@@ -8,7 +8,6 @@ import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.CipherStreamUtil;
 import in.handyman.raven.lib.CoproProcessor;
-import in.handyman.raven.lib.TritonRequestProcessor;
 import in.handyman.raven.lib.model.common.CreateTimeStamp;
 import in.handyman.raven.lib.model.triton.*;
 import in.handyman.raven.lib.model.zeroshotclassifier.copro.ZeroShotClassifierDataItemCopro;
@@ -18,7 +17,6 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -92,13 +90,15 @@ public class ZeroShotConsumerProcess implements CoproProcessor.ConsumerProcess<Z
         String processId = String.valueOf(entity.getProcessId());
         String paperNo = String.valueOf(entity.getPaperNo());
         Long actionId = action.getActionId();
+        String pageContent = entity.getPageContent();
+        String batchId = entity.getBatchId();
 
 
         Map<String, List<String>> keysToFilterObject = objectMapper.readValue(entity.getTruthPlaceholder(), new TypeReference<Map<String, List<String>>>() {
         });
 
         // encryption call
-        String pageContent = encryptionCall(entity);
+//        String pageContent = encryptionCall(entity);
 
         // payload
         ZeroShotClassifierData data = new ZeroShotClassifierData();
@@ -112,7 +112,7 @@ public class ZeroShotConsumerProcess implements CoproProcessor.ConsumerProcess<Z
         data.setTenantId(entity.getTenantId());
         data.setGroupId(groupId);
         data.setPageContent(pageContent);
-        data.setBatchId(entity.getBatchId());
+        data.setBatchId(batchId);
         data.setKeysToFilter(keysToFilterObject);
 
         TritonRequest requestBody = new TritonRequest();

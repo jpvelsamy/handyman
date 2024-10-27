@@ -9,7 +9,10 @@ import in.handyman.raven.lib.alchemy.common.AlchemyApiPayload;
 import in.handyman.raven.lib.model.outbound.AlchemyKvpInputEntity;
 import in.handyman.raven.lib.model.outbound.AlchemyKvpOutputEntity;
 import in.handyman.raven.util.ExceptionUtil;
-import okhttp3.*;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
@@ -61,7 +64,7 @@ public class AlchemyKvpConsumerProcess implements CoproProcessor.ConsumerProcess
 
         List<AlchemyKvpOutputEntity> parentObj = new ArrayList<>();
         String originId = entity.getAlchemyOriginId();
-        Long rootPipelineId=entity.getRootPipelineId();
+        Long rootPipelineId = entity.getRootPipelineId();
 
 
         log.info(aMarker, "Request object  endpoint {} ", endpoint);
@@ -84,31 +87,31 @@ public class AlchemyKvpConsumerProcess implements CoproProcessor.ConsumerProcess
 
                 if (!alchemyApiPayload.getPayload().isEmpty() && !alchemyApiPayload.getPayload().isNull() && alchemyApiPayload.isSuccess()) {
 
-                        parentObj.add(AlchemyKvpOutputEntity
-                                .builder()
-                                        .processId(entity.getProcessId())
-                                        .tenantId(tenantId)
-                                        .groupId(entity.getGroupId())
-                                        .kvpResponse(String.valueOf(alchemyApiPayload.getPayload()))
-                                        .alchemyOriginId(entity.getAlchemyOriginId())
-                                        .pipelineOriginId(entity.getPipelineOriginId())
-                                        .rootPipelineId(rootPipelineId)
-                                        .fileName(entity.getFileName())
-                                        .stage("PRODUCT_OUBOUND").status("COMPLETED").message("alchemy kvp response completed for origin_id - "+entity.getAlchemyOriginId())
-                                .build());
-                    }
-                } else {
                     parentObj.add(AlchemyKvpOutputEntity
                             .builder()
                             .processId(entity.getProcessId())
                             .tenantId(tenantId)
                             .groupId(entity.getGroupId())
+                            .kvpResponse(String.valueOf(alchemyApiPayload.getPayload()))
                             .alchemyOriginId(entity.getAlchemyOriginId())
                             .pipelineOriginId(entity.getPipelineOriginId())
                             .rootPipelineId(rootPipelineId)
-                            .stage("PRODUCT_OUBOUND").status("FAILED").message("alchemy kvp response failed for origin_id - "+entity.getAlchemyOriginId())
+                            .fileName(entity.getFileName())
+                            .stage("PRODUCT_OUBOUND").status("COMPLETED").message("alchemy kvp response completed for origin_id - " + entity.getAlchemyOriginId())
                             .build());
                 }
+            } else {
+                parentObj.add(AlchemyKvpOutputEntity
+                        .builder()
+                        .processId(entity.getProcessId())
+                        .tenantId(tenantId)
+                        .groupId(entity.getGroupId())
+                        .alchemyOriginId(entity.getAlchemyOriginId())
+                        .pipelineOriginId(entity.getPipelineOriginId())
+                        .rootPipelineId(rootPipelineId)
+                        .stage("PRODUCT_OUBOUND").status("FAILED").message("alchemy kvp response failed for origin_id - " + entity.getAlchemyOriginId())
+                        .build());
+            }
 
 
         } catch (Exception e) {

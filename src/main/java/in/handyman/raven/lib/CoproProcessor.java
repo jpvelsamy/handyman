@@ -4,8 +4,6 @@ import in.handyman.raven.actor.HandymanActorSystemAccess;
 import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lambda.doa.audit.StatementExecutionAudit;
-import in.handyman.raven.lib.model.currency.detection.CurrencyDetectionInputQuerySet;
-import in.handyman.raven.lib.model.currency.detection.CurrencyDetectionOutputQuerySet;
 import in.handyman.raven.util.CommonQueryUtil;
 import in.handyman.raven.util.ExceptionUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -18,11 +16,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -178,13 +172,13 @@ public class CoproProcessor<I, O extends CoproProcessor.Entity> {
 
                                             }
                                             preparedBatch.add();
-                                            logger.info("prepared batch insert query input entity \n {}  and \n {} ",take, processedEntity);
+                                            logger.info("prepared batch insert query input entity \n {}  and \n {} ", take, processedEntity);
                                         }
 
                                         try {
                                             int[] execute = preparedBatch.execute();
                                             logger.info("Consumer persisted {}", execute);
-                                        }catch(Exception e){
+                                        } catch (Exception e) {
                                             logger.error("exception in prepared batch {}", e);
                                         }
 

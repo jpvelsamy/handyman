@@ -1,7 +1,6 @@
 package in.handyman.raven.lib;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.access.ResourceAccess;
 import in.handyman.raven.lambda.action.ActionExecution;
@@ -15,7 +14,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import okhttp3.MediaType;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.argument.Arguments;
 import org.jdbi.v3.core.argument.NullArgument;
@@ -42,11 +40,11 @@ public class DataExtractionAction implements IActionExecution {
     public static final String INSERT_COLUMNS = "origin_id,group_id,tenant_id,template_id,process_id, file_path, extracted_text,paper_no,file_name, status,stage,message,is_blank_page, created_on ,root_pipeline_id,template_name,model_name,model_version,batch_id, last_updated_on";
     public static final String INSERT_INTO = "INSERT INTO ";
     public static final String INSERT_INTO_VALUES = "VALUES(?,? ,?,?,? ,?,?,?,?, ?,?,?,?,? ,?, ?,?,?,?,  ?)";
-  public static final String READ_BATCH_SIZE = "read.batch.size";
-  public static final String TEXT_EXTRACTION_CONSUMER_API_COUNT = "text.extraction.consumer.API.count";
-  public static final String WRITE_BATCH_SIZE = "write.batch.size";
-public static final String PAGE_CONTENT_MIN_LENGTH = "page.content.min.length.threshold";
-  private final ActionExecutionAudit action;
+    public static final String READ_BATCH_SIZE = "read.batch.size";
+    public static final String TEXT_EXTRACTION_CONSUMER_API_COUNT = "text.extraction.consumer.API.count";
+    public static final String WRITE_BATCH_SIZE = "write.batch.size";
+    public static final String PAGE_CONTENT_MIN_LENGTH = "page.content.min.length.threshold";
+    private final ActionExecutionAudit action;
 
     private final Logger log;
 

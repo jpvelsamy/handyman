@@ -27,5 +27,4 @@ public class OutboundInputTableEntity {
     private String batchId;
 
 
-
 }

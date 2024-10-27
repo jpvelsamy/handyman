@@ -12,21 +12,13 @@ import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.model.DocnetAttribution;
 import in.handyman.raven.util.CommonQueryUtil;
 import in.handyman.raven.util.ExceptionUtil;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 import org.jdbi.v3.core.Jdbi;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -60,7 +52,7 @@ public class DocnetAttributionAction implements IActionExecution {
     @Override
     public void execute() throws Exception {
         try {
-            log.info(aMarker, "Docnut Attribution Action for {} has been started" , docnetAttribution.getName());
+            log.info(aMarker, "Docnut Attribution Action for {} has been started", docnetAttribution.getName());
             final OkHttpClient httpclient = new OkHttpClient.Builder()
                     .connectTimeout(10, TimeUnit.MINUTES)
                     .writeTimeout(10, TimeUnit.MINUTES)
@@ -124,7 +116,7 @@ public class DocnetAttributionAction implements IActionExecution {
             log.error(aMarker, "The Exception occurred {}", ExceptionUtil.toString(e));
             throw new HandymanException("Failed to execute the docnet attribution action", e, action);
         }
-        log.info(aMarker, "Docnut Attribution Action for {} has been completed" , docnetAttribution.getName());
+        log.info(aMarker, "Docnut Attribution Action for {} has been completed", docnetAttribution.getName());
 
     }
 

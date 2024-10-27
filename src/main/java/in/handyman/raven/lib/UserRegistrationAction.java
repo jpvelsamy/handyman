@@ -21,60 +21,60 @@ import org.slf4j.MarkerFactory;
         actionName = "UserRegistration"
 )
 public class UserRegistrationAction implements IActionExecution {
-  private static final MediaType MediaTypeJSON = MediaType
-          .parse("application/json; charset=utf-8");
-  private final ActionExecutionAudit action;
+    private static final MediaType MediaTypeJSON = MediaType
+            .parse("application/json; charset=utf-8");
+    private final ActionExecutionAudit action;
 
-  private final Logger log;
+    private final Logger log;
 
-  private final UserRegistration userRegistration;
+    private final UserRegistration userRegistration;
 
-  private final Marker aMarker;
-  private final ObjectMapper mapper = new ObjectMapper();
-  private final String URI;
-  private final String appId;
-  private final String apiSecret;
+    private final Marker aMarker;
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final String URI;
+    private final String appId;
+    private final String apiSecret;
 
-  public UserRegistrationAction(final ActionExecutionAudit action, final Logger log,
-                                final Object userRegistration) {
-    this.userRegistration = (UserRegistration) userRegistration;
-    this.action = action;
-    this.log = log;
-    this.aMarker = MarkerFactory.getMarker(" UserRegistration:" + this.userRegistration.getName());
-    this.URI = action.getContext().get("gatekeeper.url");
-    this.appId = action.getContext().get("gatekeeper.appid");
-    this.apiSecret = action.getContext().get("gatekeeper.apisecret");
-  }
-
-  @Override
-  public void execute() throws Exception {
-    log.info(aMarker, "Registration Action for {} has been started" , userRegistration.getName());
-    final OkHttpClient httpclient = InstanceUtil.createOkHttpClient();
-
-    final ObjectNode objectNode = mapper.createObjectNode();
-    objectNode.put("appId", appId);
-    objectNode.put("apiSecret", apiSecret);
-    log.info(aMarker, " Input variables id : {}", action.getActionId());
-
-    Request registerRequest = new Request.Builder().url(URI + "api/v1/register")
-            .post(RequestBody.create(objectNode.toString(), MediaTypeJSON))
-            .build();
-    try (Response response = httpclient.newCall(registerRequest).execute()) {
-      if (response.isSuccessful()) {
-        log.info(aMarker, "User Registered");
-      } else
-        log.info(aMarker, "User Already Exists ");
-    } catch (Exception e) {
-      log.error(aMarker, "Error in registering user {} ", ExceptionUtil.toString(e));
-      throw new HandymanException("Error in registering user", e, action);
+    public UserRegistrationAction(final ActionExecutionAudit action, final Logger log,
+                                  final Object userRegistration) {
+        this.userRegistration = (UserRegistration) userRegistration;
+        this.action = action;
+        this.log = log;
+        this.aMarker = MarkerFactory.getMarker(" UserRegistration:" + this.userRegistration.getName());
+        this.URI = action.getContext().get("gatekeeper.url");
+        this.appId = action.getContext().get("gatekeeper.appid");
+        this.apiSecret = action.getContext().get("gatekeeper.apisecret");
     }
-    log.info(aMarker, "Registration Action for {} has been completed" , userRegistration.getName());
 
-  }
+    @Override
+    public void execute() throws Exception {
+        log.info(aMarker, "Registration Action for {} has been started", userRegistration.getName());
+        final OkHttpClient httpclient = InstanceUtil.createOkHttpClient();
 
-  @Override
-  public boolean executeIf() throws Exception {
-    return userRegistration.getCondition();
-  }
+        final ObjectNode objectNode = mapper.createObjectNode();
+        objectNode.put("appId", appId);
+        objectNode.put("apiSecret", apiSecret);
+        log.info(aMarker, " Input variables id : {}", action.getActionId());
+
+        Request registerRequest = new Request.Builder().url(URI + "api/v1/register")
+                .post(RequestBody.create(objectNode.toString(), MediaTypeJSON))
+                .build();
+        try (Response response = httpclient.newCall(registerRequest).execute()) {
+            if (response.isSuccessful()) {
+                log.info(aMarker, "User Registered");
+            } else
+                log.info(aMarker, "User Already Exists ");
+        } catch (Exception e) {
+            log.error(aMarker, "Error in registering user {} ", ExceptionUtil.toString(e));
+            throw new HandymanException("Error in registering user", e, action);
+        }
+        log.info(aMarker, "Registration Action for {} has been completed", userRegistration.getName());
+
+    }
+
+    @Override
+    public boolean executeIf() throws Exception {
+        return userRegistration.getCondition();
+    }
 }
 

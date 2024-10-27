@@ -40,9 +40,9 @@ public class RadonQueryOutputTable implements CoproProcessor.Entity {
 
     @Override
     public List<Object> getRowData() {
-        return Stream.of(this.createdOn,this.createdUserId,  this.lastUpdatedOn,this.lastUpdatedUserId,
-                this.inputFilePath, this.totalResponseJson,  this.paperNo, this.originId,
-                this.processId,this.actionId, this.process, this.groupId, this.tenantId,  this.rootPipelineId, this.batchId,
+        return Stream.of(this.createdOn, this.createdUserId, this.lastUpdatedOn, this.lastUpdatedUserId,
+                this.inputFilePath, this.totalResponseJson, this.paperNo, this.originId,
+                this.processId, this.actionId, this.process, this.groupId, this.tenantId, this.rootPipelineId, this.batchId,
                 this.modelRegistry, this.status, this.stage, this.message, this.category).collect(Collectors.toList());
 
     }

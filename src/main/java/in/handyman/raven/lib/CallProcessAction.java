@@ -15,11 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 
@@ -44,7 +40,7 @@ public class CallProcessAction implements IActionExecution {
 
     @Override
     public void execute() throws Exception {
-        log.info(aMarker, "Call Process Action for {} has been started" , callProcess.getName());
+        log.info(aMarker, "Call Process Action for {} has been started", callProcess.getName());
         final String fileRelativePath = callProcess.getSource();
         var targetProcess = callProcess.getTarget();
         var dbSrc = callProcess.getDatasource();
@@ -82,7 +78,7 @@ public class CallProcessAction implements IActionExecution {
             });
         } catch (Exception e) {
             log.error(aMarker, "The Exception occurred ", e);
-            throw new HandymanException("Failed to execute call process action for call process "+ callProcess.getName(), e, actionExecutionAudit);
+            throw new HandymanException("Failed to execute call process action for call process " + callProcess.getName(), e, actionExecutionAudit);
         }
 
         log.info(aMarker, "Completed name#{}, calledProcess#{}, calledFile#{}, db=#{}", callProcess.getName(), targetProcess, fileRelativePath, dbSrc);
@@ -120,7 +116,7 @@ public class CallProcessAction implements IActionExecution {
             throw new HandymanException("Failed to execute", e, actionExecutionAudit);
         }
 
-        log.info(aMarker, "Call Process Action for {} has been Completed" , callProcess.getName());
+        log.info(aMarker, "Call Process Action for {} has been Completed", callProcess.getName());
     }
 
 

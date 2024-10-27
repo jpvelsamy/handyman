@@ -4,12 +4,7 @@ package in.handyman.raven.lambda.doa.config;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import in.handyman.raven.lambda.doa.Auditable;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import org.jdbi.v3.core.Jdbi;
 
 @Getter

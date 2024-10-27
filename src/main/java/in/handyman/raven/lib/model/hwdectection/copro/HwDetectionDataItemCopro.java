@@ -1,6 +1,6 @@
 package in.handyman.raven.lib.model.hwdectection.copro;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

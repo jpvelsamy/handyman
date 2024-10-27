@@ -251,14 +251,14 @@ public class LambdaEngine {
         } catch (Exception e) {
             logger.error("Error executing action " + actionName, e);
             actionExecutionAudit.updateExecutionStatusId(ExecutionStatus.FAILED.getId());
-            throw new HandymanException("Error executing action "+ actionName, e);
+            throw new HandymanException("Error executing action " + actionName, e);
         } finally {
             HandymanActorSystemAccess.update(actionExecutionAudit);
             final StringBuilder stringBuilder = new StringBuilder();
             logger.info("Started collecting Lambda engine logs {}", actionName);
             stringBuilder.append("\n");
             actionExecutionAudit.getEventQueue().forEach(event -> {
-                if(event!=null) {
+                if (event != null) {
                     append(stringBuilder, Instant.ofEpochMilli(event.getTimeStamp()));
                     stringBuilder.append(" ");
                     append(stringBuilder, event.getThreadName());
@@ -281,7 +281,7 @@ public class LambdaEngine {
                 }
             });
             logger.info("\n");
-            log.info("Completed collecting LambdaEngine logs for action "+actionName);
+            log.info("Completed collecting LambdaEngine logs for action " + actionName);
             actionExecutionAudit.setLog(stringBuilder.toString());
             log.info(stringBuilder.toString());
             HandymanActorSystemAccess.update(actionExecutionAudit);

@@ -12,10 +12,10 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 @Data
-public class PaperItemizerRequest{
+public class PaperItemizerRequest {
 
 
-        private List<TritonRequest> inputs;
+    private List<TritonRequest> inputs;
 
 }
 

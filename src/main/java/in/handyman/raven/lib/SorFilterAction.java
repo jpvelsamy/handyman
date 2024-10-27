@@ -80,7 +80,7 @@ public class SorFilterAction implements IActionExecution {
     public void execute() throws Exception {
 
         try {
-            log.info(aMarker, "Match Phrase query Action for {} has been started" , sorFilter.getName());
+            log.info(aMarker, "Match Phrase query Action for {} has been started", sorFilter.getName());
             JsonNode sorList = mapper.readTree(sorFilter.getSearchValue());
 
             List<String> filteredSorList = new ArrayList<String>();
@@ -106,7 +106,7 @@ public class SorFilterAction implements IActionExecution {
 
             action.getContext().put(sorFilter.getName() + "_filtered_sorlist", String.valueOf(filteredSorList));
 
-            log.info(aMarker, "Match Phrase Query Action for {} has been completed" , sorFilter.getName());
+            log.info(aMarker, "Match Phrase Query Action for {} has been completed", sorFilter.getName());
         } catch (Exception e) {
             action.getContext().put(sorFilter.getName().concat(".error"), "true");
             log.error(aMarker, "The Exception occurred {} ", ExceptionUtil.toString(e));

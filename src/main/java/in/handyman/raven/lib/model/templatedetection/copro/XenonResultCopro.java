@@ -2,7 +2,7 @@ package in.handyman.raven.lib.model.templatedetection.copro;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-public class XenonResultCopro{
+public class XenonResultCopro {
     private String question;
     private String predictedAttributionValue;
     private Float scores;

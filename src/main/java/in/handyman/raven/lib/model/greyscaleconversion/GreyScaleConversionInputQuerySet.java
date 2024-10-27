@@ -24,6 +24,7 @@ public class GreyScaleConversionInputQuerySet implements CoproProcessor.Entity {
     private Long rootPipelineId;
     public String process;
     public String batchId;
+
     @Override
     public List<Object> getRowData() {
         return null;

@@ -1,7 +1,6 @@
 package in.handyman.raven.lib.model.table.extraction.headers.coproprocessor;
 
 import in.handyman.raven.lib.CoproProcessor;
-import in.handyman.raven.lib.model.table.extraction.headers.copro.legacy.response.Bboxes;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -44,8 +43,8 @@ public class TableExtractionOutputTable implements CoproProcessor.Entity {
 
     @Override
     public List<Object> getRowData() {
-        return Stream.of(this.originId, this.groupId, this.tenantId,  this.processedFilePath,
-                this.paperNo, this.status, this.stage, this.message, this.createdOn, this.processId, this.rootPipelineId, this.tableResponse, this.bboxes, this.croppedImage,this.columnHeaders,this.truthEntityName,this.modelName, this.truthEntityId,
-                this.sorContainerId, this.channelId,this.batchId).collect(Collectors.toList());
+        return Stream.of(this.originId, this.groupId, this.tenantId, this.processedFilePath,
+                this.paperNo, this.status, this.stage, this.message, this.createdOn, this.processId, this.rootPipelineId, this.tableResponse, this.bboxes, this.croppedImage, this.columnHeaders, this.truthEntityName, this.modelName, this.truthEntityId,
+                this.sorContainerId, this.channelId, this.batchId).collect(Collectors.toList());
     }
 }

@@ -52,7 +52,7 @@ public class DonutDocQaAction implements IActionExecution {
     private final List<String> nodes;
 
     private final AtomicInteger counter = new AtomicInteger();
-    private static String httpClientTimeout = new String();
+    private static String httpClientTimeout = "";
 
 
     public DonutDocQaAction(final ActionExecutionAudit action, final Logger log,
@@ -62,7 +62,7 @@ public class DonutDocQaAction implements IActionExecution {
         this.log = log;
         this.aMarker = MarkerFactory.getMarker(" DonutDocQa: " + this.donutDocQa.getName());
         this.nodes = Optional.ofNullable(action.getContext().get(ATTRIBUTION_URL)).map(s -> Arrays.asList(s.split(","))).orElse(Collections.emptyList());
-        this.httpClientTimeout = action.getContext().get("okhttp.client.timeout");
+        httpClientTimeout = action.getContext().get("okhttp.client.timeout");
     }
 
     @Override
@@ -270,8 +270,8 @@ public class DonutDocQaAction implements IActionExecution {
             final Request request = new Request.Builder().url(node)
                     .post(RequestBody.create(objectNode.toString(), MediaTypeJSON)).build();
 
-            if(log.isInfoEnabled()) {
-                log.info( "Request has been build with the parameters \n coproUrl  {} ,inputFilePath : {} ,attributes {} ",node,inputPath,questions );
+            if (log.isInfoEnabled()) {
+                log.info("Request has been build with the parameters \n coproUrl  {} ,inputFilePath : {} ,attributes {} ", node, inputPath, questions);
             }
             log.info("Request URL : {} Question List size {}", node, questions.size());
             try (Response response = httpclient.newCall(request).execute()) {

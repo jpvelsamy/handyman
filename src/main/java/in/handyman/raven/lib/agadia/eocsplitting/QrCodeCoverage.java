@@ -19,8 +19,7 @@ public class QrCodeCoverage {
     private final Marker aMarker;
 
 
-
-   private final ActionExecutionAudit action;
+    private final ActionExecutionAudit action;
 
     public QrCodeCoverage(Logger log, EpisodeOfCoverage episodeOfCoverage, Marker aMarker, ActionExecutionAudit action) {
         this.log = log;
@@ -29,13 +28,13 @@ public class QrCodeCoverage {
         this.action = action;
     }
 
-    public Map<String, List<Integer>> splitByQrcode(Jdbi jdbi,String sorItem) throws InterruptedException {
+    public Map<String, List<Integer>> splitByQrcode(Jdbi jdbi, String sorItem) throws InterruptedException {
 
-        Map<String,List<Integer>> eocObjectMap=new HashMap<>();
+        Map<String, List<Integer>> eocObjectMap = new HashMap<>();
 
-        if(Objects.equals(sorItem,"qr_code")){
+        if (Objects.equals(sorItem, "qr_code")) {
 
-            List<Map<String, Object>> eocIdRequestInfo=queryExecutor(jdbi,sorItem,episodeOfCoverage.getQrInput());
+            List<Map<String, Object>> eocIdRequestInfo = queryExecutor(jdbi, sorItem, episodeOfCoverage.getQrInput());
             if (!eocIdRequestInfo.isEmpty()) {
 
                 List<Integer> breakPointsList = new ArrayList<>();
@@ -58,7 +57,7 @@ public class QrCodeCoverage {
                     } catch (Exception e) {
                         endPoint = totalPageInt + 1;
                     }
-                    if (breakPointsList.indexOf(startNoInt) == 0 ) {
+                    if (breakPointsList.indexOf(startNoInt) == 0) {
                         startNoInt = 1;
                     }
 
@@ -66,7 +65,7 @@ public class QrCodeCoverage {
                         paperList.add(i);
                     }
                     //thic code will save the result as a map with string as key and list as value
-                    answerString =answerString.replaceAll("[-/#%;?\\\\]","_");
+                    answerString = answerString.replaceAll("[-/#%;?\\\\]", "_");
                     eocObjectMap.put(answerString, paperList);
                 }
             }
@@ -75,19 +74,19 @@ public class QrCodeCoverage {
     }
 
 
-    public List<Map<String, Object>> queryExecutor(Jdbi jdbi, String sorItem, String unFormattedQueryString){
+    public List<Map<String, Object>> queryExecutor(Jdbi jdbi, String sorItem, String unFormattedQueryString) {
         final List<Map<String, Object>> requestInfos = new ArrayList<>();
-        try{
+        try {
             jdbi.useTransaction(handle -> {
                 final List<String> formattedQuery = CommonQueryUtil.getFormattedQuery(unFormattedQueryString);
                 formattedQuery.forEach(sqlToExecute -> {
                     requestInfos.addAll(handle.createQuery(sqlToExecute).mapToMap().stream().collect(Collectors.toList()));
                 });
             });
-            log.info(aMarker, "complete executed formated query {} for this sor item {}",unFormattedQueryString, sorItem);
+            log.info(aMarker, "complete executed formated query {} for this sor item {}", unFormattedQueryString, sorItem);
 
-        }catch(Exception e){
-            log.info(aMarker, "Failed in executed formated query {} for this sor item {}", e,sorItem);
+        } catch (Exception e) {
+            log.info(aMarker, "Failed in executed formated query {} for this sor item {}", e, sorItem);
         }
         return requestInfos;
     }

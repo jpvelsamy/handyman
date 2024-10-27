@@ -185,7 +185,7 @@ public class ProductResponseAction implements IActionExecution {
         }
 
         @NotNull
-        public Request getUrlFromFeature(URL baseUrl,@NotNull String feature, String transactionId, String originId, Long tenantId, RequestBody requestBody) throws MalformedURLException {
+        public Request getUrlFromFeature(URL baseUrl, @NotNull String feature, String transactionId, String originId, Long tenantId, RequestBody requestBody) throws MalformedURLException {
             Request request;
             if (Objects.equals(feature, "Product")) {
 
@@ -258,7 +258,7 @@ public class ProductResponseAction implements IActionExecution {
 
         @Override
         public List<Object> getRowData() {
-            return Stream.of(this.processId, this.groupId, this.originId, this.productResponse, this.tenantId, this.rootPipelineId, this.status, this.stage, this.message, this.feature, this.triggeredUrl,this.batchId).collect(Collectors.toList());
+            return Stream.of(this.processId, this.groupId, this.originId, this.productResponse, this.tenantId, this.rootPipelineId, this.status, this.stage, this.message, this.feature, this.triggeredUrl, this.batchId).collect(Collectors.toList());
         }
     }
 }

@@ -10,28 +10,27 @@ import java.sql.Timestamp;
 import java.util.List;
 
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class ZeroShotClassifierInputTable implements CoproProcessor.Entity {
 
-    @Data
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Builder
-    public class ZeroShotClassifierInputTable implements CoproProcessor.Entity {
+    private String originId;
+    private Integer paperNo;
+    private String groupId;
+    private String pageContent;
+    private String truthPlaceholder;
+    private String processId;
+    private Long rootPipelineId;
+    private String keyToFilter;
+    private Long tenantId;
+    private String batchId;
+    private Timestamp createdOn;
 
-        private String originId;
-        private Integer paperNo;
-        private String groupId;
-        private String pageContent;
-        private String truthPlaceholder;
-        private String processId;
-        private Long rootPipelineId;
-        private String keyToFilter;
-        private Long tenantId;
-        private String batchId;
-        private Timestamp createdOn;
-
-        @Override
-        public List<Object> getRowData() {
-            return null;
-        }
+    @Override
+    public List<Object> getRowData() {
+        return null;
     }
+}
 

@@ -1,5 +1,6 @@
 package in.handyman.raven.lib.model.noiseModel;
 
+import in.handyman.raven.lib.CoproProcessor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -7,8 +8,6 @@ import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
 import java.util.List;
-
-import in.handyman.raven.lib.CoproProcessor;
 
 
 @Data
@@ -28,6 +27,7 @@ public class NoiseModelInputEntity implements CoproProcessor.Entity {
     private String outputDir;
     private String batchId;
     private Timestamp createdOn;
+
     @Override
     public List<Object> getRowData() {
         return null;

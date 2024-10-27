@@ -8,11 +8,12 @@ import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
 import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class RadonQueryInputTable implements CoproProcessor.Entity{
+public class RadonQueryInputTable implements CoproProcessor.Entity {
 
     private String originId;
     private Integer paperNo;

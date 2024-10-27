@@ -17,22 +17,23 @@ public class EocIdCoverage {
 
     private final Marker aMarker;
     private final ActionExecutionAudit action;
+
     public EocIdCoverage(Logger log, EpisodeOfCoverage episodeOfCoverage, Marker aMarker, ActionExecutionAudit action) {
         this.log = log;
         this.episodeOfCoverage = episodeOfCoverage;
         this.aMarker = aMarker;
-        this.action=action;
+        this.action = action;
     }
 
-    public Map<String,List<Integer>> SplitByEocId(Jdbi jdbi, String sorItem) {
-        Map<String,List<Integer>> eocObjectMap=new HashMap<>();
+    public Map<String, List<Integer>> SplitByEocId(Jdbi jdbi, String sorItem) {
+        Map<String, List<Integer>> eocObjectMap = new HashMap<>();
         Integer eocIdCount = Integer.parseInt(episodeOfCoverage.getEocIdCount());
-        if(eocIdCount >0){
+        if (eocIdCount > 0) {
 
 
-            if(Objects.equals(sorItem,"patient_eoc")){
-                String inputQuery=episodeOfCoverage.getValue().replace(";"," ").concat("AND sor_item_name IN ('patient_eoc' ) group by predicted_value");
-                List<Map<String, Object>> eocIdRequestInfo=queryExecutor(jdbi,sorItem,inputQuery);
+            if (Objects.equals(sorItem, "patient_eoc")) {
+                String inputQuery = episodeOfCoverage.getValue().replace(";", " ").concat("AND sor_item_name IN ('patient_eoc' ) group by predicted_value");
+                List<Map<String, Object>> eocIdRequestInfo = queryExecutor(jdbi, sorItem, inputQuery);
                 if (!eocIdRequestInfo.isEmpty()) {
 
                     List<Integer> breakPointsList = new ArrayList<>();
@@ -45,7 +46,7 @@ public class EocIdCoverage {
 
                     for (var eocGroupingEocIdRequestInfo : eocIdRequestInfo) {
                         String answerString = Optional.ofNullable(eocGroupingEocIdRequestInfo.get("answer")).map(String::valueOf).orElse("");
-                        if(!answerString.isEmpty() && !answerString.isBlank()){
+                        if (!answerString.isEmpty() && !answerString.isBlank()) {
                             List<Integer> paperList = new ArrayList<>();
 
                             Integer startNoInt = (Integer) Optional.ofNullable(eocGroupingEocIdRequestInfo.get("start_no")).orElse(0);
@@ -58,7 +59,7 @@ public class EocIdCoverage {
                             } catch (Exception e) {
                                 endPoint = totalPageInt + 1;
                             }
-                            if (breakPointsList.indexOf(startNoInt) == 0 ) {
+                            if (breakPointsList.indexOf(startNoInt) == 0) {
                                 startNoInt = 1;
                             }
 
@@ -66,7 +67,7 @@ public class EocIdCoverage {
                                 paperList.add(i);
                             }
                             //thic code will save the result as a map with string as key and list as value
-                            answerString =answerString.replaceAll("[-/#%;?\\\\]","_");
+                            answerString = answerString.replaceAll("[-/#%;?\\\\]", "_");
                             eocObjectMap.put(answerString, paperList);
                         }
 
@@ -78,9 +79,9 @@ public class EocIdCoverage {
         return eocObjectMap;
     }
 
-    public List<Map<String, Object>> queryExecutor(Jdbi jdbi,String sorItem,String unFormattedQueryString){
+    public List<Map<String, Object>> queryExecutor(Jdbi jdbi, String sorItem, String unFormattedQueryString) {
         final List<Map<String, Object>> requestInfos = new ArrayList<>();
-        try{
+        try {
             jdbi.useTransaction(handle -> {
                 final List<String> formattedQuery = CommonQueryUtil.getFormattedQuery(unFormattedQueryString);
                 formattedQuery.forEach(sqlToExecute -> {
@@ -88,8 +89,8 @@ public class EocIdCoverage {
                 });
             });
 
-        }catch(Exception e){
-            log.info(aMarker, "Failed in executed formated query {} for this sor item {}", e,sorItem);
+        } catch (Exception e) {
+            log.info(aMarker, "Failed in executed formated query {} for this sor item {}", e, sorItem);
         }
         return requestInfos;
     }

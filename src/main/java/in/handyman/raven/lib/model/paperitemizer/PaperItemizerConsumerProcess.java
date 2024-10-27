@@ -19,8 +19,6 @@ import org.slf4j.Marker;
 
 import java.io.File;
 import java.net.URL;
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -74,7 +72,7 @@ public class PaperItemizerConsumerProcess implements CoproProcessor.ConsumerProc
         paperitemizerData.setInputFilePath(inputFilePath);
         paperitemizerData.setOutputDir(this.outputDir);
         paperitemizerData.setActionId(actionId);
-        paperitemizerData.setBatchId(entity.getBatchId());
+        paperitemizerData.setBatchId(batchId);
         String jsonInputRequest = objectMapper.writeValueAsString(paperitemizerData);
 
         TritonRequest requestBody = new TritonRequest();
@@ -268,7 +266,7 @@ public class PaperItemizerConsumerProcess implements CoproProcessor.ConsumerProc
                                 .rootPipelineId(entity.getRootPipelineId())
                                 .modelName(modelName)
                                 .modelVersion(modelVersion)
-                                .batchId(entity.getBatchId())
+                                .batchId(paperItemizeOutputData.getBatchId())
                                 .build());
             }
 

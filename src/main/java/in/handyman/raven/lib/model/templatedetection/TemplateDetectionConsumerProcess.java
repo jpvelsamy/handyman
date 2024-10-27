@@ -17,8 +17,6 @@ import in.handyman.raven.lib.model.triton.TritonInputRequest;
 import in.handyman.raven.lib.model.triton.TritonRequest;
 import in.handyman.raven.util.ExceptionUtil;
 import okhttp3.*;
-import org.checkerframework.checker.units.qual.Time;
-import org.json.JSONException;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
@@ -73,8 +71,7 @@ public class TemplateDetectionConsumerProcess implements CoproProcessor.Consumer
         String inputFilePath = entity.getFilePath();
         Long rootPipelineId = entity.getRootPipelineId();
         Long actionId = action.getActionId();
-
-
+        String batchId = entity.getBatchId();
 
 
         //payload
@@ -92,8 +89,8 @@ public class TemplateDetectionConsumerProcess implements CoproProcessor.Consumer
         templateDetectionDataInput.setTenantId(entity.getTenantId());
         templateDetectionDataInput.setModelRegistry("ARGON");
         templateDetectionDataInput.setQnCategory("PRIMARY");
-        templateDetectionDataInput.setBatchId(entity.getBatchId());
         templateDetectionDataInput.setModelRegistryId(entity.getModelRegistryId());
+        templateDetectionDataInput.setBatchId(batchId);
         String jsonInputRequest = objectMapper.writeValueAsString(templateDetectionDataInput);
 
 
@@ -190,11 +187,12 @@ public class TemplateDetectionConsumerProcess implements CoproProcessor.Consumer
 
     }
 
-    private List<TrinityInputAttribute> attributeList(ObjectMapper objectMapper, String jsonString)throws JsonProcessingException{
+    private List<TrinityInputAttribute> attributeList(ObjectMapper objectMapper, String jsonString) throws JsonProcessingException {
         List<TrinityInputAttribute> customObjects = objectMapper.readValue(jsonString, new TypeReference<>() {
         });
         return customObjects;
     }
+
     private void tritonRequestBuilder(TemplateDetectionInputTable entity, Request request, ObjectMapper objectMapper, List<TemplateDetectionOutputTable> outputObjectList) {
         Long processId = entity.getProcessId();
         Timestamp createdOn = Timestamp.valueOf(LocalDateTime.now());
@@ -307,9 +305,9 @@ public class TemplateDetectionConsumerProcess implements CoproProcessor.Consumer
                 Float scores = attribute.getScores();
                 String predictedAttributionValue;
 
-                if (Objects.equals("true",databaseDecryption)){
+                if (Objects.equals("true", databaseDecryption)) {
                     predictedAttributionValue = decryptedData.get(attribute.getQuestion()).asText();
-                }else {
+                } else {
                     predictedAttributionValue = attribute.getPredictedAttributionValue();
                 }
 
@@ -338,11 +336,11 @@ public class TemplateDetectionConsumerProcess implements CoproProcessor.Consumer
                                 .modelRegistryId(templateDetectionDataItem.getModelRegistryId())
                                 .message("Template detection completed for group_id " + groupId + " and origin_id " + originId)
                                 .processedFilePath(entity.getFilePath())
-                                .batchId(entity.getBatchId())
+                                .batchId(templateDetectionDataItem.getBatchId())
                                 .build()
                 );
             });
-        } catch (Exception e) {
+        } catch (JsonProcessingException e) {
             outputObjectList.add(
                     TemplateDetectionOutputTable.builder()
                             .processId(processId)
@@ -376,7 +374,7 @@ public class TemplateDetectionConsumerProcess implements CoproProcessor.Consumer
 
     private void extractedCoproOutputResponse(TemplateDetectionInputTable entity, String templateDetectionData, List<TemplateDetectionOutputTable> outputObjectList, String modelName, String modelVersion, ObjectMapper objectMapper) {
         Long processId = entity.getProcessId();
-        Timestamp createdOn= entity.getCreatedOn();
+        Timestamp createdOn = entity.getCreatedOn();
         String templateId = entity.getTemplateId();
         Long tenantId = entity.getTenantId();
         String originId = entity.getOriginId();
@@ -461,20 +459,20 @@ public class TemplateDetectionConsumerProcess implements CoproProcessor.Consumer
             TemplateDetectionDataItem templateDetectionDataItem = objectMapper.readValue(templateDetectionData, TemplateDetectionDataItem.class);
             String decryptionCall = "";
 
-                JSONObject value = new JSONObject();
+            JSONObject value = new JSONObject();
 
-                // Iterate over templateDetectionDataItem attributes and populate JSON object
-                templateDetectionDataItem.getAttributes().forEach(values -> {
-                    value.put(values.getQuestion(), values.getPredictedAttributionValue());
-                });
+            // Iterate over templateDetectionDataItem attributes and populate JSON object
+            templateDetectionDataItem.getAttributes().forEach(values -> {
+                value.put(values.getQuestion(), values.getPredictedAttributionValue());
+            });
 
-                ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
-                CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
-                // Call the decryption API with the necessary parameters
-                decryptionCall = cipherUtil.decryptionApi(
-                        value, action, entity.getRootPipelineId(),
-                        Long.valueOf(entity.getGroupId()), entity.getTenantId(), pipelineName, entity.getOriginId(), applicationName, entity.getPaperNo(), entity.getBatchId()
-                );
+            ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
+            CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
+            // Call the decryption API with the necessary parameters
+            decryptionCall = cipherUtil.decryptionApi(
+                    value, action, entity.getRootPipelineId(),
+                    Long.valueOf(entity.getGroupId()), entity.getTenantId(), pipelineName, entity.getOriginId(), applicationName, entity.getPaperNo(), entity.getBatchId()
+            );
 
 
             ObjectMapper decryptionParsing = new ObjectMapper();

@@ -9,26 +9,26 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Data
-    @Builder
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public class MasterDataInputTable implements CoproProcessor.Entity {
-        private String originId;
-        private Integer paperNo;
-        private Integer groupId;
-        private Long tenantId;
-        private String eocIdentifier;
-        private String extractedValue;
-        private String actualValue;
-        private Long rootPipelineId;
-        private String batchId;
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+@Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class MasterDataInputTable implements CoproProcessor.Entity {
+    private String originId;
+    private Integer paperNo;
+    private Integer groupId;
+    private Long tenantId;
+    private String eocIdentifier;
+    private String extractedValue;
+    private String actualValue;
+    private Long rootPipelineId;
+    private String batchId;
 
-        @Override
-        public List<Object> getRowData() {
-            return null;
-        }
+    @Override
+    public List<Object> getRowData() {
+        return null;
     }
+}
 
 

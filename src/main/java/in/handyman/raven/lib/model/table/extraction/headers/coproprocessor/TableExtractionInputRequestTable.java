@@ -1,6 +1,5 @@
 package in.handyman.raven.lib.model.table.extraction.headers.coproprocessor;
 
-import in.handyman.raven.lib.CoproProcessor;
 import in.handyman.raven.lib.model.tableextraction.TableHeader;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

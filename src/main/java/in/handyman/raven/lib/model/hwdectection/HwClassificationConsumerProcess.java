@@ -14,20 +14,12 @@ import in.handyman.raven.lib.model.triton.PipelineName;
 import in.handyman.raven.lib.model.triton.TritonInputRequest;
 import in.handyman.raven.lib.model.triton.TritonRequest;
 import in.handyman.raven.util.ExceptionUtil;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 public class HwClassificationConsumerProcess implements CoproProcessor.ConsumerProcess<HwClassificationInputTable, HwClassificationOutputTable> {
@@ -62,6 +54,7 @@ public class HwClassificationConsumerProcess implements CoproProcessor.ConsumerP
         Long rootpipelineId = action.getRootPipelineId();
         Long actionId = action.getActionId();
         String filePath = String.valueOf(entity.getFilePath());
+        String batchId = entity.getBatchId();
         ObjectMapper objectMapper = new ObjectMapper();
 
         //payload
@@ -76,6 +69,7 @@ public class HwClassificationConsumerProcess implements CoproProcessor.ConsumerP
         hwDetectionPayload.setOriginId(entity.getOriginId());
         hwDetectionPayload.setProcessId(entity.getProcessId());
         hwDetectionPayload.setPaperNo(entity.getPaperNo());
+        hwDetectionPayload.setBatchId(batchId);
 
         String jsonInputRequest = objectMapper.writeValueAsString(hwDetectionPayload);
 
@@ -145,8 +139,8 @@ public class HwClassificationConsumerProcess implements CoproProcessor.ConsumerP
                         .groupId(entity.getGroupId())
                         .rootPipelineId(entity.getRootPipelineId())
                         .batchId(entity.getBatchId())
-                                .createdOn(entity.getCreatedOn())
-                                .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
+                        .createdOn(entity.getCreatedOn())
+                        .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
                         .build());
                 log.info(aMarker, "The Exception occurred in paper classification response");
             }
@@ -276,12 +270,12 @@ public class HwClassificationConsumerProcess implements CoproProcessor.ConsumerP
                 .stage(STAGE)
                 .message("Paper Classification Finished")
                 .processId(hwDetectionDataItem.getProcessId())
-                .rootPipelineId(entity.getRootPipelineId())
+                .rootPipelineId(Long.valueOf(hwDetectionDataItem.getRootPipelineId()))
                 .modelName(modelName)
                 .modelVersion(modelVersion)
                 .createdOn(entity.getCreatedOn())
                 .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
-                .batchId(entity.getBatchId())
+                .batchId(hwDetectionDataItem.getBatchId())
                 .build());
     }
 

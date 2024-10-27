@@ -11,17 +11,11 @@ import in.handyman.raven.util.CommonQueryUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import okhttp3.MediaType;
-import okhttp3.MultipartBody;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.argument.Arguments;
 import org.jdbi.v3.core.argument.NullArgument;
 import org.jdbi.v3.core.statement.UnableToExecuteStatementException;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -33,11 +27,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Types;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -167,15 +157,6 @@ public class MultipartUploadAction implements IActionExecution {
 
         // Creating file object
         final File file = new File(inputFilePath);
-        String publicKey = "-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxXA5Y0WmQL4hA+8oCl308ASFZGBh6moDv0b6q8RIzoqvyMGRWGPE4A5XgfRznwfMGnfGJCAdil0NFAR8bLd2mVQr6xhp1HXX4/a8t+hrMF2qCpjAe2RqeIcCwpe9tzk+ZTsIN9NaInXx9wyt46YsgC4fD0Z9+Bu7DIQONL5+zmqfaUeoBfZPn5avosqWIOwGx9uEYvuufd9r8KhyH0O/d++SzO/2XeO3MDW8pcbjiGHMRE7xna7gLHZyj8eooRpVsXZbP/anhafZYPCvfzpU8vbui01zdusmKolfEDF5ATX7cdH2naS+1E6DOcsrjxW/Ld8vDEsJuJWLaP7KlBcFiQIDAQAB-----END PUBLIC KEY-----";
-        String apiUrl = "http://0.0.0.0:10001/copro-utils/aegis-cryptor/encrypt";
-
-//        String filePathEncrypt = CipherStreamUtil.encryptionApi(file.getPath(), action);
-//        System.out.println(filePathEncrypt);
-//        JSONObject jsonObject = new JSONObject(filePathEncrypt);
-//
-//        // Access the value associated with the "cipherText" key
-//        String cipherText = jsonObject.getString("cipherText");
 
         // Defining media type
         final MediaType MEDIA_TYPE = MediaType.parse("application/*");
@@ -185,7 +166,6 @@ public class MultipartUploadAction implements IActionExecution {
                 .setType(MultipartBody.FORM)
                 .addFormDataPart("file", file.getName(), RequestBody.create(file, MEDIA_TYPE))
                 .build();
-        System.out.println(requestBody);
 
         // Creating URL for the request
         final URL url = new URL(endpoint.toString() + "/?outputDir=" + outputDir);
@@ -205,13 +185,11 @@ public class MultipartUploadAction implements IActionExecution {
                 if (response.body() != null) {
                     final String responseBody = response.body().string();
                     final MultipartUploadOutputTable multipartUploadOutputTable = objectMapper.readValue(responseBody, MultipartUploadOutputTable.class);
-//                    handleResponse(jdbi, groupId, processId, templateId, tenantId, paperNo, originId, rootPipelineId, multipartUploadOutputTable, batchId, cipherText);
                 }
             } else {
                 // Handle unsuccessful response
                 log.error("Request was not successful. HTTP Status: {}", response.code());
                 final MultipartUploadOutputTable multipartUploadOutputTable = new MultipartUploadOutputTable();
-//                handleResponse(jdbi, groupId, processId, templateId, tenantId, paperNo, originId, rootPipelineId, multipartUploadOutputTable, batchId, cipherText);
             }
         } catch (final Exception e) {
             log.error(aMarker, "Exception occurred in multipart file upload for file {} with exception {}", inputFilePath, e.getMessage());

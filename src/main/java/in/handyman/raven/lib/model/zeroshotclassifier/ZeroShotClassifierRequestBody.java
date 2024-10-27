@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class ZeroShotClassifierRequestBody {
-        private String content;
-        private JsonNode labels;
+    private String content;
+    private JsonNode labels;
 
 }
 

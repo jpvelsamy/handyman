@@ -107,16 +107,22 @@ public class TemplateDetectionInputTable implements CoproProcessor.Entity {
     public void setRootPipelineId(Long rootPipelineId) {
         this.rootPipelineId = rootPipelineId;
     }
+
     public void setBatchId(String batchId) {
         this.batchId = batchId;
     }
+
     public String getBatchId() {
         return batchId;
     }
 
-    public Long getModelRegistryId() {return modelRegistryId; }
+    public Long getModelRegistryId() {
+        return modelRegistryId;
+    }
 
-    public void setModelRegistryId(Long modelRegistryId) { this.modelRegistryId = modelRegistryId; }
+    public void setModelRegistryId(Long modelRegistryId) {
+        this.modelRegistryId = modelRegistryId;
+    }
 
     @Override
     public List<Object> getRowData() {

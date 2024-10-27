@@ -1,5 +1,3 @@
-
-
 package in.handyman.raven.lib;
 
 import in.handyman.raven.exception.HandymanException;
@@ -71,7 +69,7 @@ public class UrgencyTriageModelAction implements IActionExecution {
             final Jdbi jdbi = ResourceAccess.rdbmsJDBIConn(urgencyTriageModel.getResourceConn());
             jdbi.getConfig(Arguments.class).setUntypedNullArgument(new NullArgument(Types.NULL));
             log.info(aMarker, "Urgency Triage Action for {} has been started", urgencyTriageModel.getName());
-            final String insertQuery = "INSERT INTO "+urgencyTriageModel.getOutputTable()+ " (" + INSERT_COLUMN_HEADERS + ")" +
+            final String insertQuery = "INSERT INTO " + urgencyTriageModel.getOutputTable() + " (" + INSERT_COLUMN_HEADERS + ")" +
                     "values(" + INSERT_PLACEHOLDERS + ")";
             final List<URL> urls = Optional.ofNullable(urgencyTriageModel.getEndPoint()).map(s -> Arrays.stream(s.split(",")).map(s1 -> {
                 try {
@@ -91,11 +89,11 @@ public class UrgencyTriageModelAction implements IActionExecution {
 
             coproProcessor.startProducer(urgencyTriageModel.getQuerySet(), readBatchSize);
             Thread.sleep(1000);
-            if (Objects.equals(action.getContext().get(UT_LEGACY_API_CALL_CONFIGS), LEGACY_TRUE)){
+            if (Objects.equals(action.getContext().get(UT_LEGACY_API_CALL_CONFIGS), LEGACY_TRUE)) {
                 UrgencyTriageConsumerProcess urgencyTriageConsumerProcess = new UrgencyTriageConsumerProcess(log, aMarker, action);
                 coproProcessor.startConsumer(insertQuery, consumerCount, writeBatchSize, urgencyTriageConsumerProcess);
 
-            }else{
+            } else {
                 UrgencyTriageConsumerProcessRadon urgencyTriageConsumerProcessRadon = new UrgencyTriageConsumerProcessRadon(log, aMarker, action);
                 coproProcessor.startConsumer(insertQuery, consumerCount, writeBatchSize, urgencyTriageConsumerProcessRadon);
 

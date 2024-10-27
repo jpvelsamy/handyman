@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
+import in.handyman.raven.lib.CipherStreamUtil;
 import in.handyman.raven.lib.CoproProcessor;
 import in.handyman.raven.lib.model.RadonKvpBbox;
 import in.handyman.raven.lib.model.radonbbox.query.input.RadonBboxInputEntity;
@@ -14,7 +15,6 @@ import in.handyman.raven.lib.model.radonbbox.request.RadonBboxRequest;
 import in.handyman.raven.lib.model.radonbbox.request.RadonBboxRequestLineItem;
 import in.handyman.raven.lib.model.radonbbox.response.RadonBboxResponse;
 import in.handyman.raven.lib.model.radonbbox.response.RadonBboxResponseData;
-import in.handyman.raven.lib.CipherStreamUtil;
 import in.handyman.raven.lib.model.triton.*;
 import in.handyman.raven.util.ExceptionUtil;
 import okhttp3.*;
@@ -25,7 +25,10 @@ import org.slf4j.Logger;
 import org.slf4j.Marker;
 
 import java.net.URL;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -120,67 +123,67 @@ public class RadonBboxConsumerProcess implements CoproProcessor.ConsumerProcess<
         });
 
 
-        if (Objects.equals("true",encryptionActivator)){
-                // encryption calling part
-                JSONObject listToJson = new JSONObject();
+        if (Objects.equals("true", encryptionActivator)) {
+            // encryption calling part
+            JSONObject listToJson = new JSONObject();
 
-                AtomicInteger keyNum = new AtomicInteger(1);
-                // creating unique id to map the list values
-                items.forEach(value->{
-                    listToJson.put("keyNum"+ keyNum.getAndIncrement(), List.of(value.getSorItemName(), value.getAnswer(), value.getValueType()));
+            AtomicInteger keyNum = new AtomicInteger(1);
+            // creating unique id to map the list values
+            items.forEach(value -> {
+                listToJson.put("keyNum" + keyNum.getAndIncrement(), List.of(value.getSorItemName(), value.getAnswer(), value.getValueType()));
 
-                });
+            });
 
-                // new json to store answer and key of list
-                JSONObject answerKeyCombination = new JSONObject();
-                listToJson.keys().forEachRemaining(key->{
-                    JSONArray row = listToJson.getJSONArray(key);
-                    String answer = row.getString(1);
-                    answerKeyCombination.put(key, answer);              // value to pass into api call
-                });
+            // new json to store answer and key of list
+            JSONObject answerKeyCombination = new JSONObject();
+            listToJson.keys().forEachRemaining(key -> {
+                JSONArray row = listToJson.getJSONArray(key);
+                String answer = row.getString(1);
+                answerKeyCombination.put(key, answer);              // value to pass into api call
+            });
 
-                ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
-                CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
-                // encryption call
-                String encryptionCall = cipherUtil.encryptionApi(answerKeyCombination, action, entity.getRootPipelineId(), entity.getGroupId(), entity.getBatchId(), entity.getTenantId(), pipelineName, entity.getOriginId(), applicationName, Math.toIntExact(entity.getPaperNo()));
+            ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
+            CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
+            // encryption call
+            String encryptionCall = cipherUtil.encryptionApi(answerKeyCombination, action, entity.getRootPipelineId(), entity.getGroupId(), entity.getBatchId(), entity.getTenantId(), pipelineName, entity.getOriginId(), applicationName, Math.toIntExact(entity.getPaperNo()));
 
-                ObjectMapper encryptionParsing = new ObjectMapper();
-                JsonNode data = encryptionParsing.readTree(encryptionCall);
-                JsonNode encryptedData = data.get("encryptedData");  // data from encryption result
+            ObjectMapper encryptionParsing = new ObjectMapper();
+            JsonNode data = encryptionParsing.readTree(encryptionCall);
+            JsonNode encryptedData = data.get("encryptedData");  // data from encryption result
 
-                // New JSON object to store results
-                JSONObject resultJson = new JSONObject();
+            // New JSON object to store results
+            JSONObject resultJson = new JSONObject();
 
-                listToJson.keys().forEachRemaining(key -> {
-                    if (encryptedData.has(key)) {
-                        String encryptedValue = encryptedData.get(key).asText();
-                        // Get the answer (index 1) from jsonB
-                        String answer = listToJson.getJSONArray(key).getString(1);
-                        // Put the answer and encrypted value in the result JSON
-                        resultJson.put(answer, encryptedValue);
-                    }
+            listToJson.keys().forEachRemaining(key -> {
+                if (encryptedData.has(key)) {
+                    String encryptedValue = encryptedData.get(key).asText();
+                    // Get the answer (index 1) from jsonB
+                    String answer = listToJson.getJSONArray(key).getString(1);
+                    // Put the answer and encrypted value in the result JSON
+                    resultJson.put(answer, encryptedValue);
+                }
 
-                });
+            });
 
 
-                // Create an instance of RadonBboxRequest
+            // Create an instance of RadonBboxRequest
 
-                items.forEach(finalValues->{
-                    RadonBboxRequestLineItem itemsFinal = new RadonBboxRequestLineItem();
-                    if(resultJson.has(finalValues.getAnswer())){
-                        itemsFinal.setAnswer((String) resultJson.get(finalValues.getAnswer()));
-                        itemsFinal.setSorItemName(finalValues.getSorItemName());
-                        itemsFinal.setValueType(finalValues.getValueType());
+            items.forEach(finalValues -> {
+                RadonBboxRequestLineItem itemsFinal = new RadonBboxRequestLineItem();
+                if (resultJson.has(finalValues.getAnswer())) {
+                    itemsFinal.setAnswer((String) resultJson.get(finalValues.getAnswer()));
+                    itemsFinal.setSorItemName(finalValues.getSorItemName());
+                    itemsFinal.setValueType(finalValues.getValueType());
 
-                    }
-                    lineItems.add(itemsFinal);
-                    log.info("encrytion is true,  RadonBboxLineItems :"+ lineItems);
-                });
-                     radonBboxRequestData.setRadonBboxLineItems(lineItems);
-                }else {
-                    // when encryption is turned off
-                    radonBboxRequestData.setRadonBboxLineItems(items);
-                    log.info("encrytion is false,  RadonBboxLineItems :"+ items);
+                }
+                lineItems.add(itemsFinal);
+                log.info("encrytion is true,  RadonBboxLineItems :" + lineItems);
+            });
+            radonBboxRequestData.setRadonBboxLineItems(lineItems);
+        } else {
+            // when encryption is turned off
+            radonBboxRequestData.setRadonBboxLineItems(items);
+            log.info("encrytion is false,  RadonBboxLineItems :" + items);
 
         }
 
@@ -240,107 +243,107 @@ public class RadonBboxConsumerProcess implements CoproProcessor.ConsumerProcess<
 
 
     private void buildOutputParentObject(List<RadonBboxOutputEntity> parentObj, RadonBboxInputEntity entity, Boolean status, String message, RadonBboxResponseData radonBboxResponse) throws Exception {
-            AtomicInteger keyNum = new AtomicInteger(0);
-            JSONObject listToJson = new JSONObject();
-            radonBboxResponse.getRadonBboxLineItems().forEach(value -> {
-                    // creating unique id to map the list values
-                    listToJson.put("keyNum" + keyNum.getAndIncrement(), List.of(value.getSorItemName(), value.getAnswer(), value.getValueType()));
-            });
+        AtomicInteger keyNum = new AtomicInteger(0);
+        JSONObject listToJson = new JSONObject();
+        radonBboxResponse.getRadonBboxLineItems().forEach(value -> {
+            // creating unique id to map the list values
+            listToJson.put("keyNum" + keyNum.getAndIncrement(), List.of(value.getSorItemName(), value.getAnswer(), value.getValueType()));
+        });
 
-            // new json to store answer and key of list
-            JSONObject answerKeyDecryption = new JSONObject();
-            // AtomicInteger keyNum = new AtomicInteger(0);
-            listToJson.keys().forEachRemaining(key -> {
-                JSONArray row = listToJson.getJSONArray(key);
-                String answer = row.getString(1);
-                answerKeyDecryption.put(key, answer);              // value to pass into api call
-             });
+        // new json to store answer and key of list
+        JSONObject answerKeyDecryption = new JSONObject();
+        // AtomicInteger keyNum = new AtomicInteger(0);
+        listToJson.keys().forEachRemaining(key -> {
+            JSONArray row = listToJson.getJSONArray(key);
+            String answer = row.getString(1);
+            answerKeyDecryption.put(key, answer);              // value to pass into api call
+        });
 
 
-            String databaseDecryption = action.getContext().get("database.decryption.activator");
-            String applicationName = "APP";
-            String pipelineName = "Radon Bbox";
-            JSONObject resultJson = new JSONObject();
+        String databaseDecryption = action.getContext().get("database.decryption.activator");
+        String applicationName = "APP";
+        String pipelineName = "Radon Bbox";
+        JSONObject resultJson = new JSONObject();
 
-            String encryptionCall = "";
-            if (Objects.equals("true", databaseDecryption)) {
-                JSONObject value = new JSONObject();
+        String encryptionCall = "";
+        if (Objects.equals("true", databaseDecryption)) {
+            JSONObject value = new JSONObject();
 
-                try {
-                    ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
-                    CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
+            try {
+                ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
+                CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
 
-                    encryptionCall = cipherUtil.encryptionApi(answerKeyDecryption, action, entity.getRootPipelineId(),
-                    entity.getGroupId(), entity.getBatchId(), entity.getTenantId(), pipelineName, entity.getOriginId(), applicationName,Math.toIntExact(entity.getPaperNo()));
-                } catch (Exception e) {
-                    log.error("Error during decryption API call: {}", e.getMessage(), e);
-                    // Handle the exception appropriately, maybe return null or an empty string
-                }
-                ObjectMapper encryptionParsing = new ObjectMapper();
-                JsonNode data = encryptionParsing.readTree(encryptionCall);
-                JsonNode enryptedData = data.get("encryptedData");
-
-                listToJson.keys().forEachRemaining(key -> {
-                    if (enryptedData.has(key)) {
-                        String encryptedValue = enryptedData.get(key).asText();
-                        // Get the answer (index 1) from jsonB
-                        String answer = listToJson.getJSONArray(key).getString(1);
-                        // Put the answer and encrypted value in the result JSON
-                        resultJson.put(answer, encryptedValue);
-                    }else {
-                        log.info("key is not present");
-                    }
-
-                });
+                encryptionCall = cipherUtil.encryptionApi(answerKeyDecryption, action, entity.getRootPipelineId(),
+                        entity.getGroupId(), entity.getBatchId(), entity.getTenantId(), pipelineName, entity.getOriginId(), applicationName, Math.toIntExact(entity.getPaperNo()));
+            } catch (Exception e) {
+                log.error("Error during decryption API call: {}", e.getMessage(), e);
+                // Handle the exception appropriately, maybe return null or an empty string
             }
+            ObjectMapper encryptionParsing = new ObjectMapper();
+            JsonNode data = encryptionParsing.readTree(encryptionCall);
+            JsonNode enryptedData = data.get("encryptedData");
+
+            listToJson.keys().forEachRemaining(key -> {
+                if (enryptedData.has(key)) {
+                    String encryptedValue = enryptedData.get(key).asText();
+                    // Get the answer (index 1) from jsonB
+                    String answer = listToJson.getJSONArray(key).getString(1);
+                    // Put the answer and encrypted value in the result JSON
+                    resultJson.put(answer, encryptedValue);
+                } else {
+                    log.info("key is not present");
+                }
+
+            });
+        }
 
         if (Boolean.TRUE.equals(status)) {
             radonBboxResponse.getRadonBboxLineItems().forEach(radonResponseBboxLineItem -> {
                 try {
 
-                if (Objects.equals("true",databaseDecryption)){
-                    predictedAttributionValue = CipherStreamUtil.replaceQuotes(resultJson.get(radonResponseBboxLineItem.getAnswer()).toString());
-                } else {
-                    predictedAttributionValue = radonResponseBboxLineItem.getAnswer();
-                }
+                    if (Objects.equals("true", databaseDecryption)) {
+                        predictedAttributionValue = CipherStreamUtil.replaceQuotes(resultJson.get(radonResponseBboxLineItem.getAnswer()).toString());
+                    } else {
+                        predictedAttributionValue = radonResponseBboxLineItem.getAnswer();
+                    }
 
-                 parentObj.add(RadonBboxOutputEntity.builder()
-                    .modelRegistry(entity.getModelRegistry())
-                    .inputFilePath(entity.getInputFilePath())
-                    .sorContainerName(entity.getSorContainerName())
-                    .batchId(entity.getBatchId())
-                    .paperNo(radonBboxResponse.getPaperNumber())
-                    .originId(radonBboxResponse.getOriginId())
-                    .groupId(radonBboxResponse.getGroupId())
-                    .tenantId(radonBboxResponse.getTenantId())
-                    .rootPipelineId(radonBboxResponse.getRootPipelineId())
-                    .bBox(objectMapper.writeValueAsString(radonResponseBboxLineItem.getBBox()))
-                    .status(ConsumerProcessApiStatus.COMPLETED.getStatusDescription())
-                    .stage(RADON_KVP_BBOX)
-                    .message(message)
-                    .sorItemName(radonResponseBboxLineItem.getSorItemName())
-                    .answer(predictedAttributionValue)
-                    .valueType(radonResponseBboxLineItem.getValueType())
-                    .build());
+                    parentObj.add(RadonBboxOutputEntity.builder()
+                            .modelRegistry(entity.getModelRegistry())
+                            .inputFilePath(entity.getInputFilePath())
+                            .sorContainerName(entity.getSorContainerName())
+                            .batchId(radonBboxResponse.getBatchId())
+                            .paperNo(radonBboxResponse.getPaperNumber())
+                            .originId(radonBboxResponse.getOriginId())
+                            .groupId(radonBboxResponse.getGroupId())
+                            .tenantId(radonBboxResponse.getTenantId())
+                            .rootPipelineId(radonBboxResponse.getRootPipelineId())
+                            .bBox(objectMapper.writeValueAsString(radonResponseBboxLineItem.getBBox()))
+                            .status(ConsumerProcessApiStatus.COMPLETED.getStatusDescription())
+                            .stage(RADON_KVP_BBOX)
+                            .message(message)
+                            .sorItemName(radonResponseBboxLineItem.getSorItemName())
+                            .answer(predictedAttributionValue)
+                            .valueType(radonResponseBboxLineItem.getValueType())
+                            .build());
                 } catch (JsonProcessingException e) {
                     parentObj.add(RadonBboxOutputEntity.builder()
-                    .modelRegistry(entity.getModelRegistry())
-                    .inputFilePath(entity.getInputFilePath())
-                    .sorContainerName(entity.getSorContainerName())
-                    .batchId(entity.getBatchId())
-                    .paperNo(entity.getPaperNo())
-                    .originId(entity.getOriginId())
-                    .groupId(entity.getGroupId())
-                    .tenantId(entity.getTenantId())
-                    .rootPipelineId(entity.getRootPipelineId())
-                    .message(message)
-                    .status(ConsumerProcessApiStatus.FAILED.getStatusDescription())
-                    .stage(RADON_KVP_BBOX)
+                            .modelRegistry(entity.getModelRegistry())
+                            .inputFilePath(entity.getInputFilePath())
+                            .sorContainerName(entity.getSorContainerName())
+                            .batchId(entity.getBatchId())
+                            .paperNo(entity.getPaperNo())
+                            .originId(entity.getOriginId())
+                            .groupId(entity.getGroupId())
+                            .tenantId(entity.getTenantId())
+                            .rootPipelineId(entity.getRootPipelineId())
+                            .message(message)
+                            .status(ConsumerProcessApiStatus.FAILED.getStatusDescription())
+                            .stage(RADON_KVP_BBOX)
 //                    .sorItemName(entity.getRadonOutput().get(SOR_ITEM_NAME))
 //                    .answer(entity.getRadonOutput().get(ANSWER))
 //                    .paperType(entity.getRadonOutput().get(PAPER_TYPE))
 //                    .bBox(new BoundingBoxObject())
-                    .build());
+                            .build());
                 }
             });
 
@@ -367,7 +370,6 @@ public class RadonBboxConsumerProcess implements CoproProcessor.ConsumerProcess<
         }
 
     }
-
 
 
 }

@@ -1,5 +1,6 @@
 package in.handyman.raven.lib.model.trinitymodel;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,5 +27,7 @@ public class TrinityModelPayload {
     private String modelRegistry;
     private String qnCategory;
     private Long modelRegistryId;
+    @JsonProperty("template_version")
+    private String templateVersion;
     private String batchId;
 }

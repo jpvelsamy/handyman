@@ -22,6 +22,6 @@ public class DataExtractionDataItem {
     private String batchId;
 
 
-    }
+}
 
 

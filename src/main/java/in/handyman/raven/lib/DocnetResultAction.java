@@ -49,7 +49,7 @@ public class DocnetResultAction implements IActionExecution {
     @Override
     public void execute() throws Exception {
         try {
-            log.info(aMarker, "Docnet Result Action for {} has been started" , docnetResult.getName());
+            log.info(aMarker, "Docnet Result Action for {} has been started", docnetResult.getName());
             final Jdbi jdbi = ResourceAccess.rdbmsJDBIConn(docnetResult.getResourceConn());
             final List<Map<String, Object>> results = new ArrayList<>();
             jdbi.useTransaction(handle -> {
@@ -98,7 +98,7 @@ public class DocnetResultAction implements IActionExecution {
             throw new HandymanException("Failed to execute", e, action);
         }
 
-        log.info(aMarker, "Docnut Result Action for {} has been completed" , docnetResult.getName());
+        log.info(aMarker, "Docnut Result Action for {} has been completed", docnetResult.getName());
 
     }
 

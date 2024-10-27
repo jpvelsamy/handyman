@@ -13,11 +13,7 @@ import in.handyman.raven.lib.model.neradaptors.NerAdapterResponse;
 import in.handyman.raven.lib.model.neradaptors.copro.NerAdapterDataItemCopro;
 import in.handyman.raven.lib.model.triton.TritonInputRequest;
 import in.handyman.raven.lib.model.triton.TritonRequest;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 
 import java.io.IOException;
 import java.util.Collections;
@@ -33,7 +29,7 @@ public class NameAdapter implements AdapterInterface {
 
     @Override
     public boolean getValidationModel(String sentence, String uri, ActionExecutionAudit audit) throws Exception {
-return false;
+        return false;
     }
 
     @Override

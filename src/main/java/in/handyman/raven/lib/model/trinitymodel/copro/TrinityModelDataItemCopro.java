@@ -1,6 +1,5 @@
 package in.handyman.raven.lib.model.trinitymodel.copro;
 
-import in.handyman.raven.lib.model.trinitymodel.TrinityInputAttribute;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

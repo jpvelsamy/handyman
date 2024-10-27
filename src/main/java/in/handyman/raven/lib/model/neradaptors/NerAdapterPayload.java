@@ -13,14 +13,14 @@ import java.util.List;
 @Data
 public class NerAdapterPayload {
 
-        private List<String> inputString;
-        private Long rootPipelineId;
-        private Long actionId;
-        private String process;
-        private String originId;
-        private Long processId;
-        private Integer groupId;
-        private Long tenantId;
-        private String batchId;
-        private Integer paperNo;
+    private List<String> inputString;
+    private Long rootPipelineId;
+    private Long actionId;
+    private String process;
+    private String originId;
+    private Long processId;
+    private Integer groupId;
+    private Long tenantId;
+    private String batchId;
+    private Integer paperNo;
 }

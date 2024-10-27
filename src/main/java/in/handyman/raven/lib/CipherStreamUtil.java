@@ -6,26 +6,25 @@ import okhttp3.*;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 
-import java.nio.charset.StandardCharsets;
-import java.security.KeyFactory;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.spec.X509EncodedKeySpec;
-import java.util.Base64;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.*;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyFactory;
+import java.security.PrivateKey;
+import java.security.PublicKey;
 import java.security.spec.MGF1ParameterSpec;
-import java.util.Objects;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
 
 
 public class CipherStreamUtil {
     private final Logger log;
     public static ActionExecutionAudit action;
 
-    public CipherStreamUtil( Logger log, ActionExecutionAudit action) {
+    public CipherStreamUtil(Logger log, ActionExecutionAudit action) {
         this.log = log;
         CipherStreamUtil.action = action;
     }
@@ -95,10 +94,8 @@ public class CipherStreamUtil {
     }
 
 
-
-
     public String encryptionApi(Object jsonInput, ActionExecutionAudit action,
-                                       Long rootPipelineId, Long groupId, String batchId, Long tenantId, String pipelineName, String originId, String applicationName, Integer paperNo) throws Exception {
+                                Long rootPipelineId, Long groupId, String batchId, Long tenantId, String pipelineName, String originId, String applicationName, Integer paperNo) throws Exception {
         OkHttpClient client = new OkHttpClient();
         String apiUrl = action.getContext().get("encryptionUrl");
 
@@ -113,9 +110,9 @@ public class CipherStreamUtil {
         payload.put("batchId", batchId);
         payload.put("tenantId", tenantId);
         payload.put("pipelineName", pipelineName);
-        payload.put("originId",originId);
-        payload.put("applicationName",applicationName);
-        payload.put("paperNo",paperNo);
+        payload.put("originId", originId);
+        payload.put("applicationName", applicationName);
+        payload.put("paperNo", paperNo);
 
         //  Create RequestBody
         MediaType JSON = MediaType.get("application/json; charset=utf-8");
@@ -132,7 +129,7 @@ public class CipherStreamUtil {
         //  Send the request and get the response
         try (Response response = client.newCall(request).execute()) {
             if (response.isSuccessful() && response.body() != null) {
-                log.info("Sending encryption request for Pipeline: {}, Batch ID: {} Application: {}", pipelineName, batchId,applicationName);
+                log.info("Sending encryption request for Pipeline: {}, Batch ID: {} Application: {}", pipelineName, batchId, applicationName);
                 return response.body().string(); // Return the response body
 
             } else {
@@ -144,7 +141,7 @@ public class CipherStreamUtil {
 
 
     public String decryptionApi(Object jsonInput, ActionExecutionAudit action,
-                                       Long rootPipelineId, Long groupId, Long tenantId, String pipelineName, String originId, String applicationName, Integer paperNo, String batchId) throws Exception {
+                                Long rootPipelineId, Long groupId, Long tenantId, String pipelineName, String originId, String applicationName, Integer paperNo, String batchId) throws Exception {
         OkHttpClient client = new OkHttpClient();
         String apiUrl = action.getContext().get("decryptionUrl");
 
@@ -159,9 +156,9 @@ public class CipherStreamUtil {
         payload.put("batchId", batchId);
         payload.put("tenantId", tenantId);
         payload.put("pipelineName", pipelineName);
-        payload.put("originId",originId);
-        payload.put("applicationName",applicationName);
-        payload.put("paperNo",paperNo);
+        payload.put("originId", originId);
+        payload.put("applicationName", applicationName);
+        payload.put("paperNo", paperNo);
 
         //  Create RequestBody
         MediaType JSON = MediaType.get("application/json; charset=utf-8");
@@ -193,7 +190,7 @@ public class CipherStreamUtil {
             return null; // Handle null input
         }
 
-        return input.replace("\"","");
+        return input.replace("\"", "");
     }
 
-    }
+}

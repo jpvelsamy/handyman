@@ -32,6 +32,5 @@ public class CurrencyDetectionInputQuerySet implements CoproProcessor.Entity {
     }
 
 
-
 }
 

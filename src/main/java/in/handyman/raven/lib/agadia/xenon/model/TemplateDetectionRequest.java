@@ -1,12 +1,10 @@
 package in.handyman.raven.lib.agadia.xenon.model;
 
-import okhttp3.RequestBody;
-
 import java.util.List;
 
 public class TemplateDetectionRequest {
 
-    private String  inputFilePath;
+    private String inputFilePath;
     private Long rootPipelineId;
     private Long actionId;
     private String process;

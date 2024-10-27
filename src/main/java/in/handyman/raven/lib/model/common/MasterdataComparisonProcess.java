@@ -40,7 +40,7 @@ public class MasterdataComparisonProcess implements CoproProcessor.ConsumerProce
     public MasterdataComparisonProcess(Logger log, Marker aMarker, ActionExecutionAudit action) {
         this.log = log;
         this.aMarker = aMarker;
-        this.mapper = new ObjectMapper();
+        mapper = new ObjectMapper();
         this.action = action;
 
     }
@@ -61,11 +61,12 @@ public class MasterdataComparisonProcess implements CoproProcessor.ConsumerProce
         Long actionId = action.getActionId();
         Long rootpipelineId = action.getRootPipelineId();
         String inputSentence = result.getActualValue();
+        String batchId = result.getBatchId();
         List<String> sentences = Collections.singletonList(result.getExtractedValue());
         ObjectMapper objectMapper = new ObjectMapper();
 
 //payload
-            ComparisonPayload comparisonPayload = new ComparisonPayload();
+        ComparisonPayload comparisonPayload = new ComparisonPayload();
         comparisonPayload.setRootPipelineId(rootpipelineId);
         comparisonPayload.setActionId(actionId);
         comparisonPayload.setProcessId(action.getProcessId());
@@ -75,6 +76,7 @@ public class MasterdataComparisonProcess implements CoproProcessor.ConsumerProce
         comparisonPayload.setSentences(sentences);
         comparisonPayload.setTenantId(result.getTenantId());
         comparisonPayload.setGroupId(result.getGroupId());
+        comparisonPayload.setBatchId(batchId);
         String jsonInputRequest = objectMapper.writeValueAsString(comparisonPayload);
 
         TritonRequest requestBody = new TritonRequest();
@@ -249,11 +251,11 @@ public class MasterdataComparisonProcess implements CoproProcessor.ConsumerProce
                         .modelName(modelName)
                         .tenantId(tenantId)
                         .modelVersion(modelVersion)
-                        .batchId(result.getBatchId())
+                        .batchId(item.getBatchId())
                         .build());
             }
 
-            }catch (Exception exception) {
+        } catch (Exception exception) {
             parentObj.add(
                     MasterDataOutputTable.builder()
                             .originId(Optional.ofNullable(originId).map(String::valueOf).orElse(null))
@@ -273,6 +275,7 @@ public class MasterdataComparisonProcess implements CoproProcessor.ConsumerProce
             );
         }
     }
+
     private static void extractedCoproOutputResponse(MasterDataInputTable result, List<MasterDataOutputTable> parentObj, String comparisonDataItem, String modelName, String modelVersion) {
         String eocIdentifier = result.getEocIdentifier();
         String originId = result.getOriginId();
@@ -286,7 +289,7 @@ public class MasterdataComparisonProcess implements CoproProcessor.ConsumerProce
                     comparisonDataItem, new TypeReference<List<ComparisonDataItemCopro>>() {
                     });
 
-            for (ComparisonDataItemCopro item: comparisonDataItemCopros) {
+            for (ComparisonDataItemCopro item : comparisonDataItemCopros) {
                 parentObj.add(MasterDataOutputTable
                         .builder()
                         .originId(result.getOriginId())
@@ -307,7 +310,7 @@ public class MasterdataComparisonProcess implements CoproProcessor.ConsumerProce
                         .build());
             }
 
-        }catch (Exception exception) {
+        } catch (Exception exception) {
             parentObj.add(
                     MasterDataOutputTable.builder()
                             .originId(Optional.ofNullable(originId).map(String::valueOf).orElse(null))

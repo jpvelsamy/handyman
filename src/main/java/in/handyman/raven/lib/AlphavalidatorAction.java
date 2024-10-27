@@ -50,11 +50,11 @@ public class AlphavalidatorAction implements IActionExecution {
     @Override
     public void execute() throws Exception {
         try {
-            log.info(aMarker, "Alpha Count Action for {} has been started" , alphavalidator.getName());
+            log.info(aMarker, "Alpha Count Action for {} has been started", alphavalidator.getName());
             boolean validator = alphaAdapter.getValidationModel(alphavalidator.getInputValue(), alphavalidator.getAllowedSpecialCharacters(), action);
             int confidenceScore = validator ? Integer.parseInt(alphavalidator.getThresholdValue()) : 0;
             action.getContext().put("validator.score", String.valueOf(confidenceScore));
-            log.info(aMarker, "Alpha Count Action for {} has been completed" , alphavalidator.getName());
+            log.info(aMarker, "Alpha Count Action for {} has been completed", alphavalidator.getName());
         } catch (Exception ex) {
             action.getContext().put(alphavalidator.getName().concat(".error"), "true");
             log.error(aMarker, "The Exception occurred ", ex);

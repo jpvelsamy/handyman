@@ -139,7 +139,7 @@ public class CurrencyDetectionConsumerProcess implements CoproProcessor.Consumer
                         .message(response.message())
                         .createdOn(Timestamp.valueOf(LocalDateTime.now()))
                         .rootPipelineId(rootPipelineId)
-                                .batchId(entity.getBatchId())
+                        .batchId(entity.getBatchId())
                         .build());
                 log.info(aMarker, "Error in getting response {}", response.message());
             }

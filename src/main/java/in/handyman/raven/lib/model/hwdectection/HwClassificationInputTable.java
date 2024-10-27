@@ -9,32 +9,31 @@ import lombok.NoArgsConstructor;
 import java.sql.Timestamp;
 import java.util.List;
 
-   @AllArgsConstructor
-    @NoArgsConstructor
-    @Data
-    @Builder
-    public class HwClassificationInputTable implements CoproProcessor.Entity{
-        private String createdUserId;
-        private String lastUpdatedUserId;
-        private Long tenantId;
-        private Double modelScore;
-        private String originId;
-        private Integer paperNo;
-        private Integer groupId;
-        private String templateId;
-        private Long modelId;
-        private String filePath;
-        private Long rootPipelineId;
-        private String outputDir;
-        private Long processId;
-        private String batchId;
-        private Timestamp createdOn;
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+@Builder
+public class HwClassificationInputTable implements CoproProcessor.Entity {
+    private String createdUserId;
+    private String lastUpdatedUserId;
+    private Long tenantId;
+    private Double modelScore;
+    private String originId;
+    private Integer paperNo;
+    private Integer groupId;
+    private String templateId;
+    private Long modelId;
+    private String filePath;
+    private Long rootPipelineId;
+    private String outputDir;
+    private Long processId;
+    private String batchId;
+    private Timestamp createdOn;
 
 
-
-        @Override
-        public List<Object> getRowData() {
-            return null;
-        }
+    @Override
+    public List<Object> getRowData() {
+        return null;
     }
+}
 

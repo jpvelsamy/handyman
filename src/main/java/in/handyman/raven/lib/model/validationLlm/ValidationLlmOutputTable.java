@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.net.ntp.TimeStamp;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -47,13 +46,12 @@ public class ValidationLlmOutputTable implements CoproProcessor.Entity {
     private String category;
 
 
-
     @Override
     public List<Object> getRowData() {
         return Stream.of(this.originId, this.paperNo, this.groupId,
-                this.processId, this.sorId,this.sorItemId, this.sorItemName, this.sorQuestion,this.answer,
-                this.validatedAnswer, this.vqaScore, this.weight,this.createdUserId, this.tenantId,
-                this.createdOn, this.confidenceScore, this.validationName, this.bBox,this.status, this.stage, this.message,
+                this.processId, this.sorId, this.sorItemId, this.sorItemName, this.sorQuestion, this.answer,
+                this.validatedAnswer, this.vqaScore, this.weight, this.createdUserId, this.tenantId,
+                this.createdOn, this.confidenceScore, this.validationName, this.bBox, this.status, this.stage, this.message,
                 this.rootPipelineId, this.questionId, this.synonymId, this.modelName, this.modelVersion, this.modelRegistry,
                 this.category).collect(Collectors.toList());
     }

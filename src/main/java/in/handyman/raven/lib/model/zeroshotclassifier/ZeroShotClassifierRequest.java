@@ -1,7 +1,10 @@
 package in.handyman.raven.lib.model.zeroshotclassifier;
 
 import in.handyman.raven.lib.model.triton.TritonRequest;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -12,6 +15,6 @@ import java.util.List;
 @Data
 public class ZeroShotClassifierRequest {
 
-        private List<TritonRequest> inputs;
+    private List<TritonRequest> inputs;
 }
 

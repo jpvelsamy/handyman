@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.NoArgsConstructor;
 
-import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -44,7 +43,7 @@ public class TemplateDetectionOutputTable implements CoproProcessor.Entity {
     private Timestamp lastUpdatedOn;
 
 
-    public TemplateDetectionOutputTable(String originId, Integer groupId, Long tenantId, String templateId, Long processId, String processedFilePath,  Integer paperNo, String status, String stage, String message, Timestamp createdOn, Long rootPipelineId, Long modelRegistryId, String batchId, Timestamp lastUpdatedOn) {
+    public TemplateDetectionOutputTable(String originId, Integer groupId, Long tenantId, String templateId, Long processId, String processedFilePath, Integer paperNo, String status, String stage, String message, Timestamp createdOn, Long rootPipelineId, Long modelRegistryId, String batchId, Timestamp lastUpdatedOn) {
         this.originId = originId;
         this.groupId = groupId;
         this.tenantId = tenantId;
@@ -61,7 +60,7 @@ public class TemplateDetectionOutputTable implements CoproProcessor.Entity {
         this.modelVersion = modelVersion;
         this.modelRegistryId = modelRegistryId;
         this.batchId = batchId;
-        this.lastUpdatedOn=lastUpdatedOn;
+        this.lastUpdatedOn = lastUpdatedOn;
     }
 
     public String getOriginId() {
@@ -164,9 +163,13 @@ public class TemplateDetectionOutputTable implements CoproProcessor.Entity {
         return batchId;
     }
 
-    public void setModelRegistryId(Long modelRegistryId) {this.modelRegistryId = modelRegistryId;}
+    public void setModelRegistryId(Long modelRegistryId) {
+        this.modelRegistryId = modelRegistryId;
+    }
 
-    public void setBatchId(String batchId){this.batchId = batchId;}
+    public void setBatchId(String batchId) {
+        this.batchId = batchId;
+    }
 
     public Timestamp getLastUpdatedOn() {
         return lastUpdatedOn;
@@ -179,10 +182,10 @@ public class TemplateDetectionOutputTable implements CoproProcessor.Entity {
 
     @Override
     public List<Object> getRowData() {
-        return Stream.of(this.processId, this.originId, this.paperNo,this.groupId
-                ,this.processedFilePath,this.question, this.predictedAttributionValue,this.scores,this.bboxes
-                ,this.imageWidth,this.imageHeight,this.imageDPI,this.extractedImageUnit,this.tenantId,
-                this.templateId,this.status,this.stage,this.message,this.createdOn,this.rootPipelineId,this.modelName,
+        return Stream.of(this.processId, this.originId, this.paperNo, this.groupId
+                , this.processedFilePath, this.question, this.predictedAttributionValue, this.scores, this.bboxes
+                , this.imageWidth, this.imageHeight, this.imageDPI, this.extractedImageUnit, this.tenantId,
+                this.templateId, this.status, this.stage, this.message, this.createdOn, this.rootPipelineId, this.modelName,
                 this.modelVersion, this.modelRegistryId, this.batchId, this.lastUpdatedOn).collect(Collectors.toList());
     }
 }

@@ -13,7 +13,7 @@ public class ValidationPurger {
         this.log = log;
     }
 
-    public static String purgerForAlpha(String inputValue){
+    public static String purgerForAlpha(String inputValue) {
         // Define the regular expression pattern to match numbers
         Pattern pattern = Pattern.compile("\\d");
 
@@ -27,7 +27,7 @@ public class ValidationPurger {
 
     }
 
-    public static String purgerForAlphaNumeric(String inputValue){
+    public static String purgerForAlphaNumeric(String inputValue) {
         String pattern = "[^a-zA-Z0-9]";
 
         // Use String.replaceAll() to replace all non-alphanumeric characters with an empty string
@@ -35,7 +35,7 @@ public class ValidationPurger {
         return outputValue;
     }
 
-    public static String purgerForNer(String inputValue){
+    public static String purgerForNer(String inputValue) {
         // Define the regular expression pattern to match numbers
         Pattern pattern = Pattern.compile("\\d");
 
@@ -47,7 +47,7 @@ public class ValidationPurger {
         return result;
     }
 
-    public static String purgerForNumeric(String inputValue){
+    public static String purgerForNumeric(String inputValue) {
         // Define the regex pattern to match alphabetic and special characters
         String pattern = "[a-zA-Z\\p{Punct}\\s]";
 
@@ -56,16 +56,14 @@ public class ValidationPurger {
         return outputValue;
     }
 
-    public static String purgerForDate(String inputValue){
+    public static String purgerForDate(String inputValue) {
         // Define the regex pattern to match unwanted characters
         String pattern = "[^\\d/-]";
-        String outputValue= inputValue.replaceAll(pattern, "");
+        String outputValue = inputValue.replaceAll(pattern, "");
 
         // Use String.replaceAll() to replace all unwanted characters with an empty string
         return outputValue;
     }
-
-
 
 
 }

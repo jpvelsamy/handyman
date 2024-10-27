@@ -11,21 +11,12 @@ import in.handyman.raven.lib.CoproProcessor;
 import in.handyman.raven.lib.model.common.CreateTimeStamp;
 import in.handyman.raven.lib.model.qrextraction.copro.QrReaderCopro;
 import in.handyman.raven.lib.model.triton.*;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-import org.json.JSONException;
+import okhttp3.*;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
-import java.io.IOException;
 import java.net.URL;
-import java.security.SecureRandom;
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -40,14 +31,14 @@ public class QrConsumerProcess implements CoproProcessor.ConsumerProcess<QrInput
     public static final String QR_EXTRACTION = PipelineName.QR_EXTRACTION.getProcessName();
     public static final String QR_EXTRACTION_START = "QR EXTRACTION START";
     private final Logger log;
-    private String outputDir;
+    private final String outputDir;
     private final Marker aMarker;
     private final ObjectMapper mapper = new ObjectMapper();
     private static final MediaType MediaTypeJSON = MediaType
             .parse("application/json; charset=utf-8");
 
     public final ActionExecutionAudit action;
-    public static String httpClientTimeout = new String();
+    public static String httpClientTimeout = "";
     final OkHttpClient httpclient = new OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.MINUTES)
             .writeTimeout(10, TimeUnit.MINUTES)
@@ -59,7 +50,7 @@ public class QrConsumerProcess implements CoproProcessor.ConsumerProcess<QrInput
         this.log = log;
         this.aMarker = aMarker;
         this.action = action;
-        this.httpClientTimeout = action.getContext().get(OKHTTP_CLIENT_TIMEOUT);
+        httpClientTimeout = action.getContext().get(OKHTTP_CLIENT_TIMEOUT);
         this.outputDir = outputDir;
     }
 
@@ -72,6 +63,7 @@ public class QrConsumerProcess implements CoproProcessor.ConsumerProcess<QrInput
         String filePath = entity.getFilePath();
         Long rootPipelineId = entity.getRootPipelineId();
         Long actionId = action.getActionId();
+        String batchId = entity.getBatchId();
 
         ObjectMapper objectMapper = new ObjectMapper();
 
@@ -86,8 +78,8 @@ public class QrConsumerProcess implements CoproProcessor.ConsumerProcess<QrInput
         qrExtractionData.setGroupId(entity.getGroupId());
         qrExtractionData.setTenantId(entity.getTenantId());
         qrExtractionData.setPaperNo(entity.getPaperNo());
-        qrExtractionData.setBatchId(entity.getBatchId());
         qrExtractionData.setOutputDir(this.outputDir);
+        qrExtractionData.setBatchId(batchId);
 
         String jsonInputRequest = objectMapper.writeValueAsString(qrExtractionData);
 
@@ -278,7 +270,7 @@ public class QrConsumerProcess implements CoproProcessor.ConsumerProcess<QrInput
         if (Objects.equals("true", databaseDecryption)) {
             JSONObject values = new JSONObject();
             qrLineItems.forEach(value -> {
-                values.put(value.getBoundingBox().toString(),value.getValue());
+                values.put(value.getBoundingBox().toString(), value.getValue());
             });
 
 
@@ -292,13 +284,13 @@ public class QrConsumerProcess implements CoproProcessor.ConsumerProcess<QrInput
         JsonNode decryptedData = data.get("decryptedData");
 
 
-            if (!qrLineItems.isEmpty()) {
+        if (!qrLineItems.isEmpty()) {
             qrLineItems.forEach(qrReader -> {
                 String finalDecodedValue = "";
                 String predictedAttributionValue;
-                if (Objects.equals("true",databaseDecryption)){
+                if (Objects.equals("true", databaseDecryption)) {
                     predictedAttributionValue = CipherStreamUtil.replaceQuotes(decryptedData.get(qrReader.getBoundingBox().toString()).asText());
-                }else {
+                } else {
                     predictedAttributionValue = qrReader.getValue();
                 }
 
@@ -324,7 +316,7 @@ public class QrConsumerProcess implements CoproProcessor.ConsumerProcess<QrInput
                         .tenantId(qrReader.getTenantId())
                         .modelName(modelName)
                         .modelVersion(modelVersion)
-                        .batchId(entity.getBatchId())
+                        .batchId(qrReader.getBatchId())
                         .build());
             });
         } else {

@@ -31,11 +31,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -225,7 +221,7 @@ public class AssetInfoAction implements IActionExecution {
                                 handle.createUpdate("INSERT INTO " + assetInfo.getAssetTable() + "(file_id,process_id,root_pipeline_id, file_checksum, file_extension, file_name, file_path, file_size,encode,tenant_id, height, width, dpi, batch_id)" +
                                                 "VALUES(:fileId,:processId, :rootPipelineId, :fileChecksum, :fileExtension, :fileName, :filePath, :fileSize,:encode,:tenantId, :height, :width, :dpi, :batchId);")
                                         .bindBean(insert).execute();
-                                log.info(aMarker, "inserted {} into source of origin ",insert.filePath);
+                                log.info(aMarker, "inserted {} into source of origin ", insert.filePath);
                             } catch (Throwable t) {
                                 insertSummaryAudit(jdbi, 0, 0, 1, "failed in batch for " + insert.getFileName(), tenantId);
                                 log.error(aMarker, "error inserting result {}", resultQueue, t);
@@ -243,8 +239,9 @@ public class AssetInfoAction implements IActionExecution {
 
     void insertSummaryAudit(final Jdbi jdbi, int rowCount, int executeCount, int errorCount, String comments, Long tenantId) {
         try {
-            String batchId=action.getContext().get("batch_id");
-            SanitarySummary summary = new SanitarySummary().builder()
+            String batchId = action.getContext().get("batch_id");
+            new SanitarySummary();
+            SanitarySummary summary = SanitarySummary.builder()
                     .rowCount(rowCount)
                     .correctRowCount(executeCount)
                     .errorRowCount(errorCount)
@@ -268,7 +265,7 @@ public class AssetInfoAction implements IActionExecution {
     }
 
     public String getBase64ForPath(String imagePath, String fileExtension) throws IOException {
-        String base64Image = new String();
+        String base64Image = "";
         try {
             if (!Objects.equals(fileExtension, "pdf")) {
 

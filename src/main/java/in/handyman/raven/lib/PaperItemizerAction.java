@@ -71,12 +71,12 @@ public class PaperItemizerAction implements IActionExecution {
             //3. initiate copro processor and copro urls
             final List<URL> urls = Optional.ofNullable(action.getContext().get("copro.paper-itemizer.url")).map(s -> Arrays.stream(s.split(",")).map(s1 -> {
                 try {
-                            return new URL(s1);
-                        } catch (MalformedURLException e) {
-                            log.error("Error in processing the URL ", e);
-                            throw new HandymanException("Error in processing the URL", e, action);
-                        }
-                    }).collect(Collectors.toList())).orElse(Collections.emptyList());
+                    return new URL(s1);
+                } catch (MalformedURLException e) {
+                    log.error("Error in processing the URL ", e);
+                    throw new HandymanException("Error in processing the URL", e, action);
+                }
+            }).collect(Collectors.toList())).orElse(Collections.emptyList());
             log.info(aMarker, "paper itemizer copro urls {}", urls);
 
             final CoproProcessor<PaperItemizerInputTable, PaperItemizerOutputTable> coproProcessor =
@@ -104,6 +104,7 @@ public class PaperItemizerAction implements IActionExecution {
             throw new HandymanException("error in execute method for paper itemizer", ex, action);
         }
     }
+
     @Override
     public boolean executeIf() throws Exception {
         return paperItemizer.getCondition();

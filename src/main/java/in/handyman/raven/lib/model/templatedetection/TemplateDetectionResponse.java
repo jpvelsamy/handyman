@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -19,7 +20,7 @@ public class TemplateDetectionResponse {
     @JsonProperty("model_version")
     private String modelVersion;
 
-        private List<TemplateDetectionOutput> outputs;
-    }
+    private List<TemplateDetectionOutput> outputs;
+}
 
 

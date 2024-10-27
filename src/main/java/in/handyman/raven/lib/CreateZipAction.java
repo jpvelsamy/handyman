@@ -10,7 +10,10 @@ import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.zip.ZipEntry;
@@ -54,11 +57,11 @@ public class CreateZipAction implements IActionExecution {
 //            zipOut.close();
 //            fos.close();
             try {
-                log.info(aMarker, "Folder zip started {}.",destFileDir);
+                log.info(aMarker, "Folder zip started {}.", destFileDir);
                 String zipFilePath = destFileDir + File.separator + zipFileName + ".zip";
-                log.info(aMarker, "Folder zip started {}.",destFileDir);
+                log.info(aMarker, "Folder zip started {}.", destFileDir);
                 zipFolderLegacy(source, zipFilePath);
-                log.info(aMarker, "Folder successfully zipped {}.",destFileDir);
+                log.info(aMarker, "Folder successfully zipped {}.", destFileDir);
             } catch (IOException e) {
                 e.printStackTrace();
             }

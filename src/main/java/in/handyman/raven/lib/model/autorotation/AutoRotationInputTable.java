@@ -33,5 +33,4 @@ public class AutoRotationInputTable implements CoproProcessor.Entity {
     }
 
 
-
 }

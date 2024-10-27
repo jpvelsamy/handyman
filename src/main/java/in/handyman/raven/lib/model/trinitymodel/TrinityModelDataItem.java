@@ -1,6 +1,5 @@
 package in.handyman.raven.lib.model.trinitymodel;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,7 +20,7 @@ public class TrinityModelDataItem {
     private Integer imageHeight;
     private String extractedImageUnit;
     private String qnCategory;
-
+    private String batchId;
     private String modelRegistry;
     private String paperType;
     private String originId;
@@ -31,5 +30,5 @@ public class TrinityModelDataItem {
     private Long tenantId;
     private Long rootPipelineId;
     private Long modelRegistryId;
-    private String batchId;
+
 }

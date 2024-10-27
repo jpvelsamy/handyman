@@ -3,7 +3,6 @@ package in.handyman.raven.lib;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.access.ResourceAccess;
 import in.handyman.raven.lambda.action.ActionExecution;
 import in.handyman.raven.lambda.action.IActionExecution;
@@ -101,7 +100,7 @@ public class BlankPageRemoverAction implements IActionExecution {
         }
     }
 
-        //6. write consumer process class which implements CoproProcessor.ConsumerProcess
+    //6. write consumer process class which implements CoproProcessor.ConsumerProcess
     public static class BlankPageRemoverConsumerProcess implements CoproProcessor.ConsumerProcess<BlankPageRemoverAction.BlankPageRemoverInputTable, BlankPageRemoverAction.BlankPageRemoverOutputTable> {
         private final Logger log;
         private final Marker aMarker;
@@ -150,7 +149,7 @@ public class BlankPageRemoverAction implements IActionExecution {
                                     .stage("BLANK_PAGE_REMOVAL")
                                     .message("Blankpage removal finished")
                                     .build());
-                }else{
+                } else {
                     parentObj.add(
                             BlankPageRemoverOutputTable
                                     .builder()
@@ -222,7 +221,7 @@ public class BlankPageRemoverAction implements IActionExecution {
 
         @Override
         public List<Object> getRowData() {
-            return Stream.of(this.originId, this.groupId, this.processedFilePath,this.status,this.stage,this.message).collect(Collectors.toList());
+            return Stream.of(this.originId, this.groupId, this.processedFilePath, this.status, this.stage, this.message).collect(Collectors.toList());
         }
     }
 

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -15,7 +16,7 @@ public class QrExtractionRequest {
 
 
     private List<TritonRequest> inputs;
-    }
+}
 
 
 

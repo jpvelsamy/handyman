@@ -17,11 +17,7 @@ import in.handyman.raven.lambda.action.IActionExecution;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.model.LoadExtractedData;
 import in.handyman.raven.util.ExceptionUtil;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
@@ -93,7 +89,7 @@ public class LoadExtractedDataAction implements IActionExecution {
     @Override
     public void execute() throws Exception {
 
-        log.info(aMarker, "Store Data in Elastic Search Action for {} has been started" , loadExtractedData.getName());
+        log.info(aMarker, "Store Data in Elastic Search Action for {} has been started", loadExtractedData.getName());
         final OkHttpClient httpclient = new OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.MINUTES)
                 .writeTimeout(10, TimeUnit.MINUTES)

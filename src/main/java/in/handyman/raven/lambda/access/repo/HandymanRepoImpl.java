@@ -3,11 +3,7 @@ package in.handyman.raven.lambda.access.repo;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import in.handyman.raven.lambda.doa.DoaConstant;
-import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
-import in.handyman.raven.lambda.doa.audit.ActionExecutionStatusAudit;
-import in.handyman.raven.lambda.doa.audit.PipelineExecutionAudit;
-import in.handyman.raven.lambda.doa.audit.PipelineExecutionStatusAudit;
-import in.handyman.raven.lambda.doa.audit.StatementExecutionAudit;
+import in.handyman.raven.lambda.doa.audit.*;
 import in.handyman.raven.lambda.doa.config.SpwCommonConfig;
 import in.handyman.raven.lambda.doa.config.SpwInstanceConfig;
 import in.handyman.raven.lambda.doa.config.SpwProcessConfig;
@@ -23,12 +19,7 @@ import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.sqlobject.SqlObjectPlugin;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -407,9 +398,10 @@ public class HandymanRepoImpl extends AbstractAccess implements HandymanRepo {
             return repo.findAll();
         });
     }
+
     public void insertExceptionLog(ActionExecutionAudit actionExecutionAudit, Throwable exception, String message) {
         HandymanExceptionAuditDetails exceptionAuditDetails = HandymanExceptionAuditDetails.builder()
-          //      .groupId(Integer.parseInt(actionExecutionAudit.getContext().get("gen_group_id.group_id")))
+                //      .groupId(Integer.parseInt(actionExecutionAudit.getContext().get("gen_group_id.group_id")))
                 .rootPipelineId(actionExecutionAudit.getRootPipelineId())
                 .rootPipelineName(actionExecutionAudit.getParentPipelineName())
                 .pipelineName(actionExecutionAudit.getPipelineName())
@@ -428,6 +420,7 @@ public class HandymanRepoImpl extends AbstractAccess implements HandymanRepo {
         log.info("inserting exception audit details has been completed");
 
     }
+
     @Data
     @AllArgsConstructor
     @NoArgsConstructor

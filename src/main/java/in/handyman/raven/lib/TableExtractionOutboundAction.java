@@ -129,7 +129,7 @@ public class TableExtractionOutboundAction implements IActionExecution {
 
             } catch (Exception e) {
                 HandymanException exception = new HandymanException(e);
-                exception.insertException("Error in processing the csv file path", exception, action);
+                HandymanException.insertException("Error in processing the csv file path", exception, action);
             }
 
 
@@ -168,7 +168,7 @@ public class TableExtractionOutboundAction implements IActionExecution {
         } catch (Exception e) {
             insertSummaryAudit(jdbi, 0, 0, tableExtractionOutboundOutputs.size(), "failed in batch insert", action.getRootPipelineId());
             HandymanException exception = new HandymanException(e);
-            exception.insertException("error inserting result " + tableExtractionOutboundOutputs, exception, action);
+            HandymanException.insertException("error inserting result " + tableExtractionOutboundOutputs, exception, action);
         }
     }
 
@@ -200,13 +200,14 @@ public class TableExtractionOutboundAction implements IActionExecution {
         } catch (Exception e) {
             insertSummaryAudit(jdbi, 0, 0, tableExtractionOutboundOutputs.size(), "failed in batch insert", action.getRootPipelineId());
             HandymanException exception = new HandymanException(e);
-            exception.insertException("error inserting result " + tableExtractionOutboundOutputs, exception, action);
+            HandymanException.insertException("error inserting result " + tableExtractionOutboundOutputs, exception, action);
         }
     }
 
     void insertSummaryAudit(final Jdbi jdbi, int rowCount, int executeCount, int errorCount, String comments, Long tenantId) {
         try {
-            SanitarySummary summary = new SanitarySummary().builder()
+            new SanitarySummary();
+            SanitarySummary summary = SanitarySummary.builder()
                     .rowCount(rowCount)
                     .correctRowCount(executeCount)
                     .errorRowCount(errorCount)
@@ -258,62 +259,62 @@ public class TableExtractionOutboundAction implements IActionExecution {
         try {
             CSVParser csvParser = getCsvRecords(filePath);
 
-            String rowAggregatePlaceholder=action.getContext().get("last.row.value.total.check");
+            String rowAggregatePlaceholder = action.getContext().get("last.row.value.total.check");
 
-            if(Objects.equals("true",rowAggregatePlaceholder)){
+            if (Objects.equals("true", rowAggregatePlaceholder)) {
                 columnSum = extractLastRowOnly(columnName, filePath);
 
-            }else{
+            } else {
 
                 for (CSVRecord csvRecord : csvParser) {
 
-                        Long currentRowNumber = csvParser.getRecordNumber();
+                    Long currentRowNumber = csvParser.getRecordNumber();
 
-                        String cellValueStr = csvRecord.get(columnName.trim());
+                    String cellValueStr = csvRecord.get(columnName.trim());
 
-                        String cellValue = reformatCellValue(cellValueStr);
+                    String cellValue = reformatCellValue(cellValueStr);
 
-                        try {
+                    try {
 
-                            if (!cellValue.isEmpty() && !cellValue.isBlank()) {
-                                double value = Double.parseDouble(cellValue);
-                                //checking the total row count matches the current row count then break the loop
-                                if (!Objects.equals(totalRowCount, currentRowNumber)) {
-                                    columnSum += value;
-                                } else {
-                                    //checking the total sum equals to the last cell of that column
-                                    if (columnSum == value) {
-                                        log.info("Breaked the process because last cell value matches the total sum of previous values.");
-                                        break;
-                                    } else {
-                                        columnSum += value;
-                                    }
-                                }
+                        if (!cellValue.isEmpty() && !cellValue.isBlank()) {
+                            double value = Double.parseDouble(cellValue);
+                            //checking the total row count matches the current row count then break the loop
+                            if (!Objects.equals(totalRowCount, currentRowNumber)) {
+                                columnSum += value;
                             } else {
-
-                                if (Objects.equals(totalRowCount, currentRowNumber)) {
-                                    CSVParser csvParser1 = getCsvRecords(filePath);
-                                    CSVRecord cellRecordOut = csvParser1.getRecords().get((int) (totalRowCount - 2));
-                                    String cellValueOut = cellRecordOut.get(columnName.trim());
-                                    String cellValueOutStr = reformatCellValue(cellValueOut);
-                                    double cellValueOutDouble = Double.parseDouble(cellValueOutStr);
-                                    columnSum -= cellValueOutDouble;
-                                    log.info("Last cell in this column was empty so checked the n-1 value is match the total");
-
+                                //checking the total sum equals to the last cell of that column
+                                if (columnSum == value) {
+                                    log.info("Breaked the process because last cell value matches the total sum of previous values.");
+                                    break;
+                                } else {
+                                    columnSum += value;
                                 }
                             }
+                        } else {
 
-                            //checking the cell value is empty or blank
+                            if (Objects.equals(totalRowCount, currentRowNumber)) {
+                                CSVParser csvParser1 = getCsvRecords(filePath);
+                                CSVRecord cellRecordOut = csvParser1.getRecords().get((int) (totalRowCount - 2));
+                                String cellValueOut = cellRecordOut.get(columnName.trim());
+                                String cellValueOutStr = reformatCellValue(cellValueOut);
+                                double cellValueOutDouble = Double.parseDouble(cellValueOutStr);
+                                columnSum -= cellValueOutDouble;
+                                log.info("Last cell in this column was empty so checked the n-1 value is match the total");
 
-
-                        } catch (Exception e) {
-                            HandymanException handymanException = new HandymanException(e);
-                            handymanException.insertException("cannot parse string " + cellValue, handymanException, action);
+                            }
                         }
 
+                        //checking the cell value is empty or blank
 
+
+                    } catch (Exception e) {
+                        HandymanException handymanException = new HandymanException(e);
+                        HandymanException.insertException("cannot parse string " + cellValue, handymanException, action);
                     }
+
+
                 }
+            }
 
             csvParser.close();
 
@@ -326,7 +327,7 @@ public class TableExtractionOutboundAction implements IActionExecution {
     }
 
     private Double extractLastRowOnly(String columnName, String filePath) throws IOException {
-        List<Double> rowDataLineItem=new ArrayList<>();
+        List<Double> rowDataLineItem = new ArrayList<>();
 
         CSVParser csvParser = getCsvRecords(filePath);
 
@@ -335,23 +336,23 @@ public class TableExtractionOutboundAction implements IActionExecution {
 
             String cellValue = reformatCellValue(cellValueStr);
 
-            if( !cellValue.isEmpty() && !cellValue.isBlank()){
-                    double value = Double.parseDouble(cellValue);
-                    rowDataLineItem.add(value);
-                }
+            if (!cellValue.isEmpty() && !cellValue.isBlank()) {
+                double value = Double.parseDouble(cellValue);
+                rowDataLineItem.add(value);
+            }
 
 
         }
-        if(!rowDataLineItem.isEmpty() && rowDataLineItem.size() > 1){
-            return rowDataLineItem.get(rowDataLineItem.size()-1);
-        }else{
+        if (!rowDataLineItem.isEmpty() && rowDataLineItem.size() > 1) {
+            return rowDataLineItem.get(rowDataLineItem.size() - 1);
+        } else {
             return rowDataLineItem.get(0);
         }
 
     }
 
     private Double extractSumOfTheRows(String columnName, String filePath) throws IOException {
-        List<Double> rowDataLineItem=new ArrayList<>();
+        List<Double> rowDataLineItem = new ArrayList<>();
 
 
         CSVParser csvParser = getCsvRecords(filePath);
@@ -362,14 +363,14 @@ public class TableExtractionOutboundAction implements IActionExecution {
             String cellValue = reformatCellValue(cellValueStr);
 
 
-            if( !cellValue.isEmpty() && !cellValue.isBlank()){
+            if (!cellValue.isEmpty() && !cellValue.isBlank()) {
                 double value = Double.parseDouble(cellValue);
                 rowDataLineItem.add(value);
             }
         }
-        if(!rowDataLineItem.isEmpty()){
+        if (!rowDataLineItem.isEmpty()) {
             return rowDataLineItem.stream().mapToDouble(Double::doubleValue).sum();
-        }else{
+        } else {
             return 0.00;
         }
 

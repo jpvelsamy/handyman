@@ -9,11 +9,7 @@ import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
 import in.handyman.raven.lib.model.DownloadAsset;
 import in.handyman.raven.util.ExceptionUtil;
 import in.handyman.raven.util.InstanceUtil;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
+import okhttp3.*;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -49,7 +45,7 @@ public class DownloadAssetAction implements IActionExecution {
 
     @Override
     public void execute() throws Exception {
-        log.info(aMarker, "Download Action for {} has been started" , downloadAsset.getName());
+        log.info(aMarker, "Download Action for {} has been started", downloadAsset.getName());
         final OkHttpClient httpclient = InstanceUtil.createOkHttpClient();
 
         // convert the book to JSON by Jackson
@@ -80,7 +76,7 @@ public class DownloadAssetAction implements IActionExecution {
             action.getContext().put(name + ".isSuccessful", "false");
             throw new HandymanException("Failed to execute", e, action);
         }
-        log.info(aMarker, "Download Action for {} has been Completed" , downloadAsset.getName());
+        log.info(aMarker, "Download Action for {} has been Completed", downloadAsset.getName());
     }
 
     @Override
