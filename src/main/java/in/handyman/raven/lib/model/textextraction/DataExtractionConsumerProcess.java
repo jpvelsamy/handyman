@@ -191,9 +191,8 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
         if (Objects.equals("true", databaseEncryption)) {
             JSONObject decryptData = new JSONObject();
             decryptData.put("pageContent", dataExtractionDataItem.getPageContent());
-//            decryptData.put("templateName", dataExtractionDataItem.getTemplateName());
 
-            ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
+            ActionExecutionAudit actionAudit = new ActionExecutionAudit();
             CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
 
             String decryptionCall = cipherUtil.decryptionApi(decryptData, action, entity.getRootPipelineId(), Long.valueOf(entity.getGroupId()), entity.getTenantId(), pipelineName, originId, applicationName, entity.getPaperNo(), entity.getBatchId());
