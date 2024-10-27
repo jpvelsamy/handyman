@@ -54,7 +54,6 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
 
         String inputFilePath = entity.getFilePath();
         Long rootpipelineId = entity.getRootPipelineId();
-        // Long actionId = action.getActionId();
         String filePath = String.valueOf(entity.getFilePath());
         ObjectMapper objectMapper = new ObjectMapper();
         String originId = entity.getOriginId();
@@ -188,12 +187,11 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
         String applicationName = "APP";
         String pipelineName = "TEXT EXTRACTION";
         String databaseEncryption = action.getContext().get("database.decryption.activator");
-        String templateName = "";
 
         if (Objects.equals("true", databaseEncryption)) {
             JSONObject decryptData = new JSONObject();
             decryptData.put("pageContent", dataExtractionDataItem.getPageContent());
-            decryptData.put("templateName", dataExtractionDataItem.getTemplateName());
+//            decryptData.put("templateName", dataExtractionDataItem.getTemplateName());
 
             ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
             CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
@@ -203,24 +201,16 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
             ObjectMapper decryptionParsing = new ObjectMapper();
             JsonNode data = decryptionParsing.readTree(decryptionCall);
             JsonNode decryptedData = data.get("decryptedData");
-            if (decryptedData.has("templateName")) {
-                templateName = decryptedData.get("templateName").asText();
-            } else {
-                log.info("No Key named template name");
-            }
+
             if (decryptedData.has("pageContent")) {
                 pageContent = decryptedData.get("pageContent").asText();
             } else {
                 log.info("No Key named pageContent");
             }
 
-        } else {
-
-            templateName = dataExtractionDataItem.getTemplateName();
-            pageContent = dataExtractionDataItem.getPageContent();
         }
 
-        parentObj.add(DataExtractionOutputTable.builder().filePath(dataExtractionDataItem.getInputFilePath()).extractedText(pageContent).originId(dataExtractionDataItem.getOriginId()).groupId(dataExtractionDataItem.getGroupId()).paperNo(dataExtractionDataItem.getPaperNumber()).status(ConsumerProcessApiStatus.COMPLETED.getStatusDescription()).stage(PROCESS_NAME).message("Data extraction macro completed").createdOn(entity.getCreatedOn()).lastUpdatedOn(CreateTimeStamp.currentTimestamp()).isBlankPage(flag).tenantId(dataExtractionDataItem.getTenantId()).templateId(templateId).processId(dataExtractionDataItem.getProcessId()).templateName(templateName).rootPipelineId(dataExtractionDataItem.getRootPipelineId()).modelName(modelName).modelVersion(modelVersion).batchId(batchId).build());
+        parentObj.add(DataExtractionOutputTable.builder().filePath(dataExtractionDataItem.getInputFilePath()).extractedText(pageContent).originId(dataExtractionDataItem.getOriginId()).groupId(dataExtractionDataItem.getGroupId()).paperNo(dataExtractionDataItem.getPaperNumber()).status(ConsumerProcessApiStatus.COMPLETED.getStatusDescription()).stage(PROCESS_NAME).message("Data extraction macro completed").createdOn(entity.getCreatedOn()).lastUpdatedOn(CreateTimeStamp.currentTimestamp()).isBlankPage(flag).tenantId(dataExtractionDataItem.getTenantId()).templateId(templateId).processId(dataExtractionDataItem.getProcessId()).templateName(entity.getTemplateName()).rootPipelineId(dataExtractionDataItem.getRootPipelineId()).modelName(modelName).modelVersion(modelVersion).batchId(batchId).build());
     }
 
     private void extractedCoproOutputResponse(DataExtractionInputTable entity, String stringDataItem, List<DataExtractionOutputTable> parentObj, String originId, Integer groupId, String modelName, String modelVersion) throws Exception {
@@ -244,7 +234,6 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
         if (Objects.equals("true", databaseEncryption)) {
             JSONObject decryptData = new JSONObject();
             decryptData.put("pageContent", stringDataItem);
-            decryptData.put("templateName", entity.getTemplateName());
 
             ActionExecutionAudit actionAudit = new ActionExecutionAudit(); // Initialize as needed
             CipherStreamUtil cipherUtil = new CipherStreamUtil(log, actionAudit);
@@ -254,11 +243,7 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
             ObjectMapper decryptionParsing = new ObjectMapper();
             JsonNode data = decryptionParsing.readTree(decryptionCall);
             JsonNode decryptedData = data.get("decryptedData");
-            if (decryptedData.has("templateName")) {
-                templateName = CipherStreamUtil.replaceQuotes(decryptedData.get("templateName").asText());
-            } else {
-                log.info("No Key named template name");
-            }
+
             if (decryptedData.has("pageContent")) {
                 pageContent = CipherStreamUtil.replaceQuotes(decryptedData.get("pageContent").asText());
             } else {
@@ -266,7 +251,6 @@ public class DataExtractionConsumerProcess implements CoproProcessor.ConsumerPro
             }
 
         } else {
-            templateName = entity.getTemplateName();
             pageContent = contentString;
             log.info("encryption is set to false");
         }
