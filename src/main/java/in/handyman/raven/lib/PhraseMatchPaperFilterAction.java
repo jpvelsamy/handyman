@@ -37,7 +37,6 @@ public class PhraseMatchPaperFilterAction implements IActionExecution {
     public static final String SCHEMA_NAME = "paper";
     public static final String OUTPUT_TABLE_NAME = "phrase_match_filtering_result_";
     public static final String INSERT_INTO_COLUMNS = "origin_id,group_id,paper_no,truth_entity, synonym, is_key_present,status,stage,message, created_on,root_pipeline_id,model_name,model_version,tenant_id,batch_id, last_updated_on";
-    public static final String INSERT_INTO_VALUES = "?,?,?,?,?,?,?,?,?,?, ?, ?,?,?,?, ?";
     private final ActionExecutionAudit action;
     private final Logger log;
     private final PhraseMatchPaperFilter phraseMatchPaperFilter;
@@ -55,6 +54,8 @@ public class PhraseMatchPaperFilterAction implements IActionExecution {
     public void execute() throws Exception {
         try {
             String endPoint = phraseMatchPaperFilter.getEndPoint();
+            final String INSERT_INTO_VALUES = "?,?,?,pgp_sym_encrypt(?,'"+action.getContext().get("pass_key")+"'),?,?,?,?,?,?, ?, ?,?,?,?, ?";
+
 
             final Jdbi jdbi = ResourceAccess.rdbmsJDBIConn(phraseMatchPaperFilter.getResourceConn());
             jdbi.getConfig(Arguments.class).setUntypedNullArgument(new NullArgument(Types.NULL));
