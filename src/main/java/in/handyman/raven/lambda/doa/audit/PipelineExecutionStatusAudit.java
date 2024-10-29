@@ -1,0 +1,24 @@
+package in.handyman.raven.lambda.doa.audit;
+
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import in.handyman.raven.lambda.doa.Auditable;
+import lombok.*;
+
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class PipelineExecutionStatusAudit extends Auditable {
+
+    private Long id;
+    private Long pipelineId;
+    private Integer executionStatusId;
+    private Long rootPipelineId;
+
+}
