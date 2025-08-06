@@ -3,7 +3,6 @@ package in.handyman.raven.lib.model.agentic.paper.filter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import in.handyman.raven.exception.HandymanException;
 import in.handyman.raven.lambda.doa.audit.ActionExecutionAudit;
@@ -15,34 +14,21 @@ import in.handyman.raven.lib.model.common.CreateTimeStamp;
 import in.handyman.raven.lib.model.kvp.llm.radon.processor.RadonKvpExtractionRequest;
 import in.handyman.raven.lib.model.kvp.llm.radon.processor.RadonKvpExtractionResponse;
 import in.handyman.raven.lib.model.kvp.llm.radon.processor.RadonKvpLineItem;
-import in.handyman.raven.lib.model.textextraction.DataExtractionData;
-import in.handyman.raven.lib.model.textextraction.DataExtractionDataItem;
-import in.handyman.raven.lib.model.textextraction.DataExtractionResponse;
 import in.handyman.raven.lib.model.triton.*;
-import in.handyman.raven.lib.replicate.ReplicateRequest;
-import in.handyman.raven.lib.replicate.ReplicateResponse;
 import in.handyman.raven.core.utils.FileProcessingUtils;
 import in.handyman.raven.core.utils.ProcessFileFormatE;
-import in.handyman.raven.util.ExceptionUtil;
 import okhttp3.*;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
-import org.jdbi.v3.core.Jdbi;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -72,12 +58,27 @@ public class AgenticPaperFilterConsumerProcess implements CoproProcessor.Consume
     final OkHttpClient httpclient ;
     final String jdbiResourceName ;
     private static final ObjectMapper mapper = new ObjectMapper();
+    private CoproRetryServiceAsync coproRetryService;
 
     private final String processBase64;
     private final FileProcessingUtils fileProcessingUtils;
+    private static final int MAX_CALLBACK_THREADS = Math.max(2, Runtime.getRuntime().availableProcessors() * 2);
+    private static final int CALLBACK_QUEUE_CAPACITY = 2000;
+    private static final ExecutorService callbackExecutor = new ThreadPoolExecutor(
+            MAX_CALLBACK_THREADS,
+            MAX_CALLBACK_THREADS,
+            60L, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(CALLBACK_QUEUE_CAPACITY),
+            r -> {
+                Thread t = new Thread(r, String.format("copro-callback-%d", Thread.currentThread().getId()));
+                t.setDaemon(true);
+                return t;
+            },
+            new ThreadPoolExecutor.AbortPolicy()
+    );
 
 
-    public AgenticPaperFilterConsumerProcess(final Logger log, final Marker aMarker, ActionExecutionAudit action, AgenticPaperFilterAction aAction, Integer pageContentMinLength, FileProcessingUtils fileProcessingUtils, String processBase64, String jdbiResourceName) {
+    public AgenticPaperFilterConsumerProcess(final Logger log, final Marker aMarker, ActionExecutionAudit action, AgenticPaperFilterAction aAction, Integer pageContentMinLength, FileProcessingUtils fileProcessingUtils, String processBase64, String jdbiResourceName, CoproRetryServiceAsync coproRetryService) {
         this.log = log;
         this.aMarker = aMarker;
         this.action = action;
@@ -87,6 +88,7 @@ public class AgenticPaperFilterConsumerProcess implements CoproProcessor.Consume
         int timeOut = aAction.getTimeOut();
         this.httpclient = new OkHttpClient.Builder().connectTimeout(timeOut, TimeUnit.MINUTES).writeTimeout(timeOut, TimeUnit.MINUTES).readTimeout(timeOut, TimeUnit.MINUTES).build();
         this.jdbiResourceName = jdbiResourceName;
+        this.coproRetryService = coproRetryService;
     }
 
     @Override
@@ -130,7 +132,7 @@ public class AgenticPaperFilterConsumerProcess implements CoproProcessor.Consume
         String jsonRequestTritonKrypton = getTritonRequestPayload(textExtractionPayloadString, KRYPTON_START, mapper);
 
         Request request = new Request.Builder().url(endpoint).post(RequestBody.create(jsonRequestTritonKrypton, mediaType)).build();
-        tritonRequestKryptonExecutor(entity, request, parentObj, textExtractionInsertPayloadString, endpoint);
+        tritonRequestKryptonExecutorV2(entity, request, parentObj, textExtractionInsertPayloadString, endpoint);
     }
 
     private RadonKvpExtractionRequest getKryptonRequestPayloadFromQuery(AgenticPaperFilterInput entity) {
@@ -200,10 +202,121 @@ public class AgenticPaperFilterConsumerProcess implements CoproProcessor.Consume
         }
     }
 
+
+    void tritonRequestKryptonExecutorV2(AgenticPaperFilterInput entity,
+                                        Request request,
+                                        List<AgenticPaperFilterOutput> parentObj,
+                                        String jsonRequest,
+                                        URL endpoint) {
+        Long tenantId = entity.getTenantId();
+        String templateId = entity.getTemplateId();
+        Long processId = entity.getProcessId();
+        Long rootPipelineId = entity.getRootPipelineId();
+        String templateName = entity.getTemplateName();
+
+        CoproRetryErrorAuditTable auditInput = setErrorAudictInputDetails(entity, endpoint);
+
+        // Call async retry service — continue on a bounded callbackExecutor (prevents hogging the common pool)
+        coproRetryService.callCoproApiWithRetryAsync(request, jsonRequest, auditInput, this.action)
+                .whenCompleteAsync((coproResponse, throwable) -> {
+                    if (throwable != null) {
+                        // All retries failed or unexpected exception
+                        String errorMessage = "Error in api call consumer failed for batch/group "
+                                + entity.getGroupId() + " origin Id " + entity.getOriginId() + " paper No " + entity.getPaperNo()
+                                + " - " + throwable.getMessage();
+
+                        parentObj.add(AgenticPaperFilterOutput.builder()
+                                .batchId(entity.getBatchId())
+                                .originId(Optional.ofNullable(entity.getOriginId()).map(String::valueOf).orElse(null))
+                                .groupId(entity.getGroupId())
+                                .paperNo(entity.getPaperNo())
+                                .status(ConsumerProcessApiStatus.FAILED.getStatusDescription())
+                                .stage(PROCESS_NAME)
+                                .tenantId(tenantId)
+                                .templateId(templateId)
+                                .processId(processId)
+                                .createdOn(entity.getCreatedOn())
+                                .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
+                                .message(errorMessage)
+                                .rootPipelineId(rootPipelineId)
+                                .templateName(templateName)
+                                .request(encryptRequestResponse(jsonRequest))
+                                .response("Error In Response")
+                                .endpoint(String.valueOf(endpoint))
+                                .build());
+
+                        log.error(aMarker, errorMessage);
+                        HandymanException handymanException = new HandymanException(throwable);
+                        HandymanException.insertException(errorMessage, handymanException, this.action);
+                        return;
+                    }
+
+                    // Success path: coproResponse contains the body bytes and status
+                    try {
+                        String responseBody = coproResponse.getBodyAsString();
+
+                        if (coproResponse.getHttpCode() >= 200 && coproResponse.getHttpCode() < 300 && responseBody != null) {
+                            RadonKvpExtractionResponse modelResponse = mapper.readValue(responseBody, RadonKvpExtractionResponse.class);
+                            if (modelResponse.getOutputs() != null && !modelResponse.getOutputs().isEmpty()) {
+                                modelResponse.getOutputs().forEach(o -> o.getData().forEach(s -> {
+                                    try {
+                                        extractedKryptonOutputDataRequest(entity, s, parentObj,
+                                                modelResponse.getModelName(), modelResponse.getModelVersion(),
+                                                jsonRequest, responseBody, endpoint.toString());
+                                    } catch (JsonProcessingException e) {
+                                        String errorMessage = "Error in parsing response in consumer failed for batch/group " + entity.getGroupId() +
+                                                " origin Id " + entity.getOriginId() + " paper No " + entity.getPaperNo() +
+                                                " code : " + coproResponse.getHttpCode() + " message : " + coproResponse.getMessage();
+                                        HandymanException handymanException = new HandymanException(errorMessage);
+                                        HandymanException.insertException(errorMessage, handymanException, this.action);
+                                        log.error(aMarker, errorMessage);
+                                    }
+                                }));
+                            } else {
+                                String errorMessage = "Successful response in consumer but output node not found for batch/group " + entity.getGroupId() +
+                                        " origin Id " + entity.getOriginId() + " paper No " + entity.getPaperNo() + " code : " + coproResponse.getHttpCode();
+
+                                // Use adapter overload that accepts http code + body (safe for async)
+                                handleKryptonErrorResponse(entity, parentObj, jsonRequest, endpoint,
+                                        tenantId, templateId, processId,
+                                        coproResponse.getHttpCode(), rootPipelineId, templateName, responseBody);
+
+                                HandymanException handymanException = new HandymanException(errorMessage);
+                                HandymanException.insertException(errorMessage, handymanException, this.action);
+                                log.error(aMarker, errorMessage);
+                            }
+                        } else {
+                            // Unsuccessful HTTP code
+                            String errorBody = responseBody;
+                            String errorMessage = "Unsuccessful response in consumer failed for batch/group " + entity.getGroupId() +
+                                    " origin Id " + entity.getOriginId() + " paper No " + entity.getPaperNo() +
+                                    " code : " + coproResponse.getHttpCode() + "\n message : " + errorBody;
+
+                            // Use adapter overload that accepts http code + body (safe for async)
+                            handleKryptonErrorResponse(entity, parentObj, jsonRequest, endpoint,
+                                    tenantId, templateId, processId,
+                                    coproResponse.getHttpCode(), rootPipelineId, templateName, responseBody);
+
+                            HandymanException handymanException = new HandymanException(errorMessage);
+                            HandymanException.insertException(errorMessage, handymanException, this.action);
+                            log.error(aMarker, errorMessage);
+                        }
+                    } catch (Exception ex) {
+                        String errorMessage = "Error processing response for batch/group " + entity.getGroupId() +
+                                " origin Id " + entity.getOriginId() + " paper No " + entity.getPaperNo() +
+                                " - " + ex.getMessage();
+                        log.error(aMarker, errorMessage, ex);
+                        HandymanException handymanException = new HandymanException(ex);
+                        HandymanException.insertException(errorMessage, handymanException, this.action);
+                    }
+                }, callbackExecutor);
+    }
+
+    // --- helper to create audit input ---
     private CoproRetryErrorAuditTable setErrorAudictInputDetails(AgenticPaperFilterInput entity, URL endPoint) {
-        CoproRetryErrorAuditTable retryAudict = CoproRetryErrorAuditTable.builder()
+        return CoproRetryErrorAuditTable.builder()
                 .originId(entity.getOriginId())
-                .groupId(Math.toIntExact(entity.getGroupId()))
+                .groupId(entity.getGroupId() != null ? Math.toIntExact(entity.getGroupId()) : null)
                 .tenantId(entity.getTenantId())
                 .processId(entity.getProcessId())
                 .filePath(entity.getFilePath())
@@ -216,18 +329,92 @@ public class AgenticPaperFilterConsumerProcess implements CoproProcessor.Consume
                 .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
                 .endpoint(String.valueOf(endPoint))
                 .build();
-        return retryAudict;
     }
 
-    private void handleKryptonErrorResponse(AgenticPaperFilterInput entity, List<AgenticPaperFilterOutput> parentObj, String jsonRequest, URL endpoint, Long tenantId, String templateId, Long processId, Response response, Long rootPipelineId, String templateName, String responseBody) {
-        parentObj.add(AgenticPaperFilterOutput.builder().batchId(entity.getBatchId()).originId(Optional.ofNullable(entity.getOriginId()).map(String::valueOf).orElse(null)).groupId(entity.getGroupId()).paperNo(entity.getPaperNo()).status(ConsumerProcessApiStatus.FAILED.getStatusDescription()).stage(PROCESS_NAME).tenantId(tenantId).templateId(templateId).processId(processId).message(response.message()).createdOn(entity.getCreatedOn()).lastUpdatedOn(CreateTimeStamp.currentTimestamp()).rootPipelineId(rootPipelineId).templateName(templateName).request(encryptRequestResponse(jsonRequest)).response(encryptRequestResponse(responseBody)).endpoint(String.valueOf(endpoint)).build());
+    private void handleKryptonErrorResponse(AgenticPaperFilterInput entity,
+                                            List<AgenticPaperFilterOutput> parentObj,
+                                            String jsonRequest,
+                                            URL endpoint,
+                                            Long tenantId,
+                                            String templateId,
+                                            Long processId,
+                                            Integer httpCode,
+                                            Long rootPipelineId,
+                                            String templateName,
+                                            String responseBody) {
+        String message = httpCode != null ? ("HTTP " + httpCode) : "No response";
+        doHandleKryptonError(entity, parentObj, jsonRequest, endpoint, tenantId, templateId, processId,
+                message, rootPipelineId, templateName, responseBody);
+    }
+
+    private void handleKryptonErrorResponse(AgenticPaperFilterInput entity,
+                                            List<AgenticPaperFilterOutput> parentObj,
+                                            String jsonRequest,
+                                            URL endpoint,
+                                            Long tenantId,
+                                            String templateId,
+                                            Long processId,
+                                            Response response,
+                                            Long rootPipelineId,
+                                            String templateName,
+                                            String responseBody) {
+        String message = response != null ? response.message() : "No response";
+        doHandleKryptonError(entity, parentObj, jsonRequest, endpoint, tenantId, templateId, processId,
+                message, rootPipelineId, templateName, responseBody);
+    }
+
+    void doHandleKryptonError(AgenticPaperFilterInput entity,
+                              List<AgenticPaperFilterOutput> parentObj,
+                              String jsonRequest,
+                              URL endpoint,
+                              Long tenantId,
+                              String templateId,
+                              Long processId,
+                              String message,
+                              Long rootPipelineId,
+                              String templateName,
+                              String responseBody) {
+
+        AgenticPaperFilterOutput output = AgenticPaperFilterOutput.builder()
+                .batchId(entity.getBatchId())
+                .originId(Optional.ofNullable(entity.getOriginId()).map(String::valueOf).orElse(null))
+                .groupId(entity.getGroupId())
+                .paperNo(entity.getPaperNo())
+                .status(ConsumerProcessApiStatus.FAILED.getStatusDescription())
+                .stage(PROCESS_NAME)
+                .tenantId(tenantId)
+                .templateId(templateId)
+                .processId(processId)
+                .message(message)
+                .createdOn(entity.getCreatedOn())
+                .lastUpdatedOn(CreateTimeStamp.currentTimestamp())
+                .rootPipelineId(rootPipelineId)
+                .templateName(templateName)
+                .request(encryptRequestResponse(jsonRequest))
+                .response(encryptRequestResponse(responseBody))
+                .endpoint(String.valueOf(endpoint))
+                .build();
+
+        parentObj.add(output);
+
+        String errorMessage = String.format(
+                "Unsuccessful response in consumer failed for batch/group %s origin Id %s paper No %s code/message: %s",
+                entity.getGroupId(),
+                entity.getOriginId(),
+                entity.getPaperNo(),
+                message
+        );
+
+        HandymanException handymanException = new HandymanException(errorMessage);
+        HandymanException.insertException(errorMessage, handymanException, this.action);
+        log.error(aMarker, errorMessage);
     }
 
 
-    private void extractedKryptonOutputDataRequest(AgenticPaperFilterInput entity, String stringDataItem,
-                                                   List<AgenticPaperFilterOutput> parentObj, String modelName,
-                                                   String modelVersion, String request, String response,
-                                                   String endpoint) throws JsonProcessingException {
+    void extractedKryptonOutputDataRequest(AgenticPaperFilterInput entity, String stringDataItem,
+                                           List<AgenticPaperFilterOutput> parentObj, String modelName,
+                                           String modelVersion, String request, String response,
+                                           String endpoint) throws JsonProcessingException {
 
         String cleanedJson = stringDataItem.replaceAll("```json", "").replaceAll("```", "").trim();
 

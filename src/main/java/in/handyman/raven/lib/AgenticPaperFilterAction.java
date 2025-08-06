@@ -11,6 +11,7 @@ import in.handyman.raven.lib.model.AgenticPaperFilter;
 import in.handyman.raven.lib.model.agentic.paper.filter.AgenticPaperFilterConsumerProcess;
 import in.handyman.raven.lib.model.agentic.paper.filter.AgenticPaperFilterInput;
 import in.handyman.raven.lib.model.agentic.paper.filter.AgenticPaperFilterOutput;
+import in.handyman.raven.lib.model.agentic.paper.filter.CoproRetryServiceAsync;
 import in.handyman.raven.lib.utils.CustomBatchWithScaling;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -57,6 +58,7 @@ public class AgenticPaperFilterAction implements IActionExecution {
     private final Marker aMarker;
     private final String processBase64;
     private final int timeout;
+    private CoproRetryServiceAsync coproRetryService;
 
 
     public AgenticPaperFilterAction(final ActionExecutionAudit action, final Logger log, final Object agenticPaperFilter) {
@@ -65,6 +67,7 @@ public class AgenticPaperFilterAction implements IActionExecution {
         this.log = log;
         this.processBase64 = action.getContext().get(COPRO_FILE_PROCESS_FORMAT);
         this.timeout = parseContextValue(action, "copro.client.socket.timeout", DEFAULT_SOCKET_TIMEOUT);
+        this.coproRetryService = coproRetryService;
 
 
         this.aMarker = MarkerFactory.getMarker(" AgenticPaperFilter:" + this.agenticPaperFilter.getName());
@@ -126,7 +129,7 @@ public class AgenticPaperFilterAction implements IActionExecution {
             Integer writeBatchSize = Integer.valueOf(action.getContext().get(WRITE_BATCH_SIZE));
             Integer pageContentMinLength = Integer.valueOf(action.getContext().get(PAGE_CONTENT_MIN_LENGTH));
             AgenticPaperFilterConsumerProcess agenticPaperFilterConsumerProcess =
-                    new AgenticPaperFilterConsumerProcess(log, aMarker, action, this, pageContentMinLength, fileProcessingUtils, processBase64, agenticPaperFilter.getResourceConn());
+                    new AgenticPaperFilterConsumerProcess(log, aMarker, action, this, pageContentMinLength, fileProcessingUtils, processBase64, agenticPaperFilter.getResourceConn(), coproRetryService);
 
 
             coproProcessor.startConsumer(insertQuery, consumerApiCount, writeBatchSize, agenticPaperFilterConsumerProcess);
